@@ -1,0 +1,76 @@
+# KOIN
+
+Christian social platform: prayer wall, church finder, multi-language Bible reader with audio, verse of the week.
+Stack: Flask + SQLite (backend), Bootstrap 5 + vanilla JS (frontend).
+
+## Run
+    python -m venv venv && source venv/bin/activate      # Windows: venv\Scripts\activate
+    pip install -r requirements.txt
+    export SECRET_KEY="a-long-random-string"
+    python app.py            # http://127.0.0.1:5000
+
+## Load the full Bible
+See data/README.txt. Import a KJV JSON with `python seed.py data/kjv.json`. Without it only sample chapters exist.
+
+## Before going live
+- Run behind gunicorn + HTTPS (set SESSION_COOKIE_SECURE=True), turn off debug.
+- Add CSRF protection (Flask-WTF), rate limiting, report/moderate buttons, email verification, password reset.
+- Move SQLite to PostgreSQL if you expect many users; swap the 20s refresh for WebSockets (Flask-SocketIO) for live prayer rooms.
+- Licensed Bible translations (Pidgin, Yoruba, Igbo, Hausa, etc.) need publisher permission.
+
+## Social features (v2)
+Home feed with posts, prayer requests, testimonies and photos; "Amen" reactions, "I'll pray", comments, share;
+follow people, profiles, direct messages, notifications; churches act as groups with their own feed.
+If you ran v1, delete walk.db once so the new tables are created. Uploaded photos go to static/uploads/.
+
+## v3: icons, maps, registration
+- Icons: Font Awesome 6 (CDN). Landing page with login and registration (profile photo, password strength, confirm password).
+- Churches: each church has a details page with Google Maps embed, directions link, phone, website and service times.
+  "Near me" sorts by distance using the browser location. The embed needs no API key.
+  For address autocomplete when adding a church, add a Google Maps JavaScript API key (Places library) later.
+- Delete walk.db once when upgrading from v2 (new columns).
+
+## v4: your voice, dramatic narration
+1. Record 1-3+ minutes of clear speech in a quiet room. In ElevenLabs create an Instant Voice Clone and copy its Voice ID.
+   Check your plan's terms allow the use you intend.
+2. Windows:  set ELEVENLABS_API_KEY=...   and   set ELEVENLABS_VOICE_ID=...
+3. See the size first:  python make_audio.py --estimate --all
+4. Try one chapter:  python make_audio.py Psalms 23   then generate more in batches. Finished chapters are skipped on re-run.
+5. Restart the app. Chapters that have audio play in your voice; the rest use the browser voice.
+Your own recordings also work: save them in static/audio as Psalms_23_en.mp3, 1_Samuel_3_en.mp3, etc.
+Optional soft music: put a royalty-free bed.mp3 in static/music.
+
+## v5: nested comments and live fellowship
+- Comments can be replied to (threads), collapsed and deleted by their author. Deleting a comment deletes its replies.
+- Live tab: start or schedule prayer, worship, fellowship or Bible-study rooms. Video/audio is an embedded Jitsi room; chat, prayer requests and Amens are built in.
+  Followers are notified when a host goes live.
+- The public meet.jit.si server may limit embedded use. For real use set JITSI_DOMAIN to your own Jitsi server or a hosted Jitsi service
+  (e.g.  set JITSI_DOMAIN=meet.yourchurch.org ). Every room also has an "Open video in a new tab" button.
+- Chat updates every 2.5 seconds (polling). For very large rooms add WebSockets, rate limiting and moderation tools.
+
+## v6: friends, groups with invite links, broadcasts and conferences
+- Friends: send, accept, decline, cancel and remove. "Friends & following" feed tab. Friend-request badge on the nav.
+- Groups: create public or private groups with their own feed. Members share an invite link (#/invite/...). Private groups are visible only to members; admins can reset the link.
+- Live: Conference = interactive Jitsi room where people can speak. Broadcast = people watch: paste a YouTube or Facebook video/live link, or broadcast from the app (viewers get a reduced toolbar; this is a convenience, not a hard lock. For strict control use a moderated Jitsi such as JaaS).
+- Friends and followers are notified when someone goes live.
+
+## v7: War Room
+- Open a war room with a name, a focus, minutes per point and a list of prayer points ("point | Scripture").
+- Everyone sees the same current prayer point and a synchronized countdown. The leader steps Previous / Next / Restart, or taps any point.
+- Live prayer audio (Jitsi, audio-first), shared chat with Amens, a request wall ("I'm praying" counts, leader can turn a request into a point), and a 24-hour prayer watch where people take hours that repeat daily (shown in each person's local time).
+- Friends and followers are notified when a war room opens. War rooms stay open until the leader closes them.
+- Not built yet: reminders when your watch hour arrives (needs a background job and push notifications), and co-leaders.
+
+## v8: KOIN, Lamps, media posts and colour blends
+- The app is now called KOIN (from koinonia, Greek for fellowship).
+- **Lamps** are 24-hour posts shown in a row above the feed: text, photo, short video (30 sec max), or audio (upload or record). Viewers tap through them, say Amen or reply (the reply arrives as a message). Owners see who viewed. Lamps disappear after 24 hours and their files are deleted. Audience: friends & followers, or everyone.
+- **Colour blends**: text posts and text Lamps can sit on a gradient. "Auto" picks a blend to suit the post (prayer = deep night blue, testimony = dawn, general = amethyst; Lamps follow the time of day). Photo Lamps can match their colours to the photo. Anyone can also make their own two-colour blend.
+- **Posts** can now carry a photo, a short video (30 sec max), or audio.
+- Limits: photo 8 MB, video 25 MB and 30 seconds, audio 10 MB (recordings stop at 3 minutes; Lamp recordings at 1 minute). The 30-second rule is checked in the browser and on the server for MP4/MOV files; for other video formats the server needs ffprobe installed to check length (otherwise it relies on the browser check and the size limit).
+
+## v9: @mentions and #hashtags
+- Everyone gets a unique @handle (from their name; change it from Edit profile). It shows on the profile.
+- Type @ in a post or comment to tag friends (suggestions: friends first, then people you follow or who follow you). Tagged people get a notification that opens the post.
+- Type # to add a topic. Tapping a hashtag opens its page. The right column shows trending topics from the last 7 days. Search also finds people by @handle and topics by #.
+- Mentions of people you have no connection with still link to their profile but do not notify them.
+- Tapping the time on a post opens that single post.
