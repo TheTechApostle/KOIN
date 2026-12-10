@@ -1,6 +1,6 @@
 """Social layer: posts, likes, comments, follows, groups (churches), messages, notifications."""
 import os, re, uuid
-import media, tags
+import media, tags, safety
 from flask import jsonify, request
 
 SCHEMA = """
@@ -30,10 +30,10 @@ def register(app, db, me, err, now):
 
     @app.get("/api/me")
     def whoami():
-        u = q1("select id,name,photo,handle from users where id=?", me() or 0)
+        u = q1("select id,name,photo,handle,role from users where id=?", me() or 0)
         if not u: return jsonify(id=None, name=None)
         n = lambda t, c: q1(f"select count(*) from {t} where {c}=? and seen=0", u["id"])[0]
-        return jsonify(id=u["id"], name=u["name"], photo=u["photo"], handle=u["handle"], alerts=n("notifs", "user_id"), msgs=n("messages", "recipient"), reqs=q1("select count(*) from friends where addressee=? and status='pending'", u["id"])[0])
+        return jsonify(id=u["id"], name=u["name"], photo=u["photo"], handle=u["handle"], role=u["role"], alerts=n("notifs", "user_id"), msgs=n("messages", "recipient"), reqs=q1("select count(*) from friends where addressee=? and status='pending'", u["id"])[0])
 
     @app.get("/api/feed")
     def feed():
@@ -41,6 +41,9 @@ def register(app, db, me, err, now):
         if a.get("kind"): where.append("p.kind=?"); args.append(a["kind"])
         if a.get("tag"): where.append("p.id in (select post_id from post_tags where tag=?)"); args.append(a["tag"].lower()[:30])
         if a.get("post"): where.append("p.id=?"); args.append(int(a["post"]))
+        hidc = ",".join(map(str, safety.hidden(db(), me() or 0)))
+        if hidc: where.append(f"p.user_id not in ({hidc})")
+        where.append("(coalesce(p.hidden,0)=0 or p.user_id=?)"); args.append(me() or 0)
         if a.get("group"): where.append("p.group_id=?"); args.append(int(a["group"]))
         if a.get("community"):
             cid = int(a["community"]); cp = q1("select privacy from communities where id=?", cid)
@@ -63,13 +66,14 @@ def register(app, db, me, err, now):
             where {' and '.join(where)} order by p.id desc limit 40""", [m, m, m] + args).fetchall()
         out = []
         for r in rows:
-            cm = db().execute("select c.id,c.parent_id parent,c.body,u.name,u.photo,u.id uid,(c.user_id=?) own from comments c join users u on u.id=c.user_id where prayer_id=? order by c.id", (m, r["id"])).fetchall()
+            cm = db().execute("select c.id,c.parent_id parent,c.body,u.name,u.photo,u.id uid,(c.user_id=?) own from comments c join users u on u.id=c.user_id where prayer_id=?" + (f" and c.user_id not in ({hidc})" if hidc else "") + " order by c.id", (m, r["id"])).fetchall()
             out.append({**dict(r), "comments": [dict(c) for c in cm]})
         return jsonify(out)
 
     @app.post("/api/posts")
     def add_post():
         if not me(): return err("Please log in first", 401)
+        if safety.too_fast(db(), "posts", "user_id", me(), 10, 10): return err("You’re posting very fast. Please wait a few minutes.", 429)
         f, img = request.form, None
         body, file = f.get("body", "").strip()[:2000], request.files.get("image")
         cid = int(f["community"]) if f.get("community") else None
@@ -106,6 +110,7 @@ def register(app, db, me, err, now):
     def comment(pid):
         if not me(): return err("Please log in first", 401)
         d = request.get_json(force=True); b = str(d.get("body", "")).strip()[:300]
+        if safety.too_fast(db(), "comments", "user_id", me(), 30, 10): return err("You’re commenting very fast. Please wait a few minutes.", 429)
         par = None
         if d.get("parent"):
             par = q1("select user_id from comments where id=? and prayer_id=?", int(d["parent"]), pid)
@@ -127,7 +132,7 @@ def register(app, db, me, err, now):
     @app.get("/api/users/<int:uid>")
     def user(uid):
         u = q1("select id,name,handle,bio,city,photo from users where id=?", uid)
-        if not u: return err("Person not found", 404)
+        if not u or uid in safety.hidden(db(), me() or 0, mutes=False): return err("Person not found", 404)
         return jsonify(**dict(u), followers=q1("select count(*) from follows where followee=?", uid)[0],
                        following=q1("select count(*) from follows where follower=?", uid)[0],
                        fol=bool(q1("select 1 from follows where follower=? and followee=?", me() or 0, uid)))
@@ -147,7 +152,7 @@ def register(app, db, me, err, now):
     @app.post("/api/users/<int:uid>/follow")
     def follow(uid):
         if not me(): return err("Please log in first", 401)
-        if uid == me(): return err("You can’t follow yourself")
+        if uid == me() or uid in safety.hidden(db(), me(), mutes=False): return err("You can’t follow this person")
         if db().execute("delete from follows where follower=? and followee=?", (me(), uid)).rowcount == 0:
             db().execute("insert into follows values(?,?)", (me(), uid)); notify(uid, f"{uname()} started following you", f"#/profile/{me()}")
         db().commit(); return jsonify(ok=True)
@@ -155,7 +160,8 @@ def register(app, db, me, err, now):
     @app.get("/api/people")
     def people():
         q = request.args.get("q", "").strip()
-        sql = "select id,name,handle,city,photo from users where id!=? and (name like ? or handle like ?)" + ("" if q else " and id not in (select addressee from friends where requester=?) and id not in (select requester from friends where addressee=?)") + " order by random() limit 8"
+        hs = ",".join(map(str, safety.hidden(db(), me() or 0, mutes=False))) or "0"
+        sql = f"select id,name,handle,city,photo from users where id!=? and (name like ? or handle like ?) and id not in ({hs}) and coalesce(status,'active')='active'" + ("" if q else " and id not in (select addressee from friends where requester=?) and id not in (select requester from friends where addressee=?)") + " order by random() limit 8"
         args = (me() or 0, "%" + q + "%", "%" + q.lstrip("@") + "%") + (() if q else (me() or 0, me() or 0))
         return jsonify([dict(r) for r in db().execute(sql, args)])
 
@@ -165,12 +171,12 @@ def register(app, db, me, err, now):
         rows = db().execute("""select u.id,u.name,u.photo,m.body,m.created,
             (select count(*) from messages where sender=u.id and recipient=?1 and seen=0) unread
             from users u join messages m on m.id=(select max(id) from messages where (sender=u.id and recipient=?1) or (sender=?1 and recipient=u.id))
-            where u.id!=?1 order by m.id desc""", (me(),)).fetchall()
+            where u.id!=?1 and u.id not in (""" + (",".join(map(str, safety.hidden(db(), me(), mutes=False))) or "0") + """) order by m.id desc""", (me(),)).fetchall()
         return jsonify([dict(r) for r in rows])
 
     @app.get("/api/messages/<int:uid>")
     def thread(uid):
-        if not me(): return jsonify([])
+        if not me() or uid in safety.hidden(db(), me(), mutes=False): return jsonify([])
         db().execute("update messages set seen=1 where sender=? and recipient=?", (uid, me())); db().commit()
         rows = db().execute("select body,created,(sender=?1) mine from messages where (sender=?1 and recipient=?2) or (sender=?2 and recipient=?1) order by id", (me(), uid)).fetchall()
         return jsonify([dict(r) for r in rows])
@@ -178,6 +184,8 @@ def register(app, db, me, err, now):
     @app.post("/api/messages/<int:uid>")
     def send(uid):
         if not me(): return err("Please log in first", 401)
+        if uid in safety.hidden(db(), me(), mutes=False): return err("You can’t message this person")
+        if safety.too_fast(db(), "messages", "sender", me(), 40, 10): return err("You’re sending messages very fast. Please slow down.", 429)
         b = str(request.get_json(force=True).get("body", "")).strip()[:1000]
         if b: db().execute("insert into messages(sender,recipient,body,created) values(?,?,?,?)", (me(), uid, b, now())); db().commit()
         return jsonify(ok=True)

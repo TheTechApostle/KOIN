@@ -1,6 +1,7 @@
 """Live fellowship rooms: video/audio via Jitsi (embedded) plus a live chat with prayer requests and Amens."""
 import os, re, time, uuid
 from flask import jsonify, request
+import safety
 
 SCHEMA = """
 create table if not exists rooms(id integer primary key, host_id int, title text, kind text, about text, slug text, starts text, status text, created text, mode text, stream text, cur int default 0, ends real, plen int default 300);
@@ -77,7 +78,7 @@ def register(app, db, me, err, now):
     @app.get("/api/rooms/<int:rid>/chat")
     def chat(rid):
         ping(rid); after = int(request.args.get("after", 0))
-        sel = "select m.id,m.kind,m.body,m.created,u.name,u.photo,u.id uid from room_msgs m join users u on u.id=m.user_id where m.room_id=? and m.id>? "
+        sel = "select m.id,m.kind,m.body,m.created,u.name,u.photo,u.id uid from room_msgs m join users u on u.id=m.user_id where m.room_id=? and m.id>? and m.user_id not in (" + (",".join(map(str, safety.hidden(db(), me() or 0))) or "0") + ") "
         rows = db().execute(sel + ("order by m.id desc limit 50" if after == 0 else "order by m.id limit 100"), (rid, after)).fetchall()
         msgs = [dict(r) for r in (reversed(rows) if after == 0 else rows)]
         st = q1("select status from rooms where id=?", rid)

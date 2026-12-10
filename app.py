@@ -1,5 +1,5 @@
 import json, os, re, sqlite3, datetime, unicodedata, uuid
-import social, voice, live, community, warroom, lamps, media, tags
+import social, voice, live, community, warroom, lamps, media, tags, safety
 from flask import Flask, g, jsonify, request, session, render_template
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -64,13 +64,15 @@ def make_handle(con, name):
     return h
 
 def init():
-    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA)
+    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA)
     # upgrade older databases in place (adds columns introduced in later versions)
-    for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int"},
+    for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text", "role": "text default 'user'", "status": "text default 'active'", "until": "text", "terms_at": "text"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text", "hidden": "int default 0"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int"},
                         "churches": {"lat": "real", "lng": "real", "phone": "text", "website": "text", "about": "text", "denom": "text"}}.items():
         have = {r[1] for r in c.execute(f"pragma table_info({table})")}
         for col, typ in cols.items():
             if col not in have: c.execute(f"alter table {table} add column {col} {typ}")
+    if not c.execute("select 1 from users where role='admin'").fetchone():
+        c.execute("update users set role='admin' where id=(select min(id) from users)")
     for uid, nm in c.execute("select id,name from users where handle is null").fetchall():
         c.execute("update users set handle=? where id=?", (make_handle(c, nm), uid))
     c.execute("create unique index if not exists users_handle on users(handle)")
@@ -96,16 +98,20 @@ def register():
     d = request.form
     name, email, pw = (d.get(k, "").strip() for k in ("name", "email", "password"))
     if not (name and "@" in email and len(pw) >= 8): return err("Name, valid email and a password of 8+ characters are required")
+    if d.get("terms") != "1": return err("Please accept the Terms, Privacy Policy and Community Guidelines")
     photo, f = None, request.files.get("photo")
     if f and f.filename:
         photo, e = media.save(f, "image", os.path.join(app.static_folder, "uploads"))
         if e: return err(e)
     try:
-        cur = db().execute("insert into users(name,email,pw,city,photo,handle) values(?,?,?,?,?,?)", (name, email.lower(), generate_password_hash(pw), d.get("city", "").strip(), photo, make_handle(db(), name)))
+        cur = db().execute("insert into users(name,email,pw,city,photo,handle,terms_at) values(?,?,?,?,?,?,?)", (name, email.lower(), generate_password_hash(pw), d.get("city", "").strip(), photo, make_handle(db(), name), now()))
         db().commit()
     except sqlite3.IntegrityError:
         return err("That email is already registered", 409)
     session["uid"] = cur.lastrowid
+    admins = {e.strip().lower() for e in os.environ.get("KOIN_ADMIN_EMAILS", "").split(",") if e.strip()}
+    if email.lower() in admins or not db().execute("select 1 from users where role='admin'").fetchone():
+        db().execute("update users set role='admin' where id=?", (cur.lastrowid,)); db().commit()
     return jsonify(name=name)
 
 @app.post("/api/login")
@@ -113,6 +119,8 @@ def login():
     d = request.get_json(force=True)
     u = db().execute("select * from users where email=?", (str(d.get("email", "")).lower(),)).fetchone()
     if not u or not check_password_hash(u["pw"], d.get("password", "")): return err("Wrong email or password", 401)
+    m = safety.blocked_msg(u)
+    if m: return err(m, 403)
     session["uid"] = u["id"]
     return jsonify(name=u["name"])
 
@@ -141,6 +149,7 @@ community.register(app, db, me, err, now)
 warroom.register(app, db, me, err, now)
 lamps.register(app, db, me, err, now)
 tags.register(app, db, me, err, now)
+safety.register(app, db, me, err, now)
 init()
 if __name__ == "__main__":
     app.run(debug=True)

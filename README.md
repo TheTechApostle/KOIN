@@ -74,3 +74,13 @@ Optional soft music: put a royalty-free bed.mp3 in static/music.
 - Type # to add a topic. Tapping a hashtag opens its page. The right column shows trending topics from the last 7 days. Search also finds people by @handle and topics by #.
 - Mentions of people you have no connection with still link to their profile but do not notify them.
 - Tapping the time on a post opens that single post.
+
+## v10: trust and safety
+- **Block** (mutual: you stop seeing each other's posts, comments, Lamps, messages and profiles; friendships and follows end) and **Mute** (one-way: their posts and Lamps stop appearing for you). Manage both under Settings & privacy.
+- **Report** posts, comments, Lamps and profiles (menu on a post, "Report" under a comment, flag in the Lamp viewer, menu on a profile). A post reported by 3 different people is hidden from everyone but its author until a moderator decides.
+- **Moderation** (Moderation in the account menu): review reports with a saved copy of the content, then Dismiss, Warn, Remove, Suspend (1 to 90 days) or Ban. Admins can make moderators. Every action is logged. Suspended or banned people are signed out and cannot log in. Mods cannot act on admins.
+- The first account created becomes the admin. Add more admins with the environment variable KOIN_ADMIN_EMAILS (comma-separated emails) before they register.
+- **Rate limits** on posts, comments, messages and reports.
+- **Your data**: download everything you posted (JSON) and delete your account and content from Settings & privacy.
+- **Legal pages** at /legal/guidelines, /legal/terms, /legal/privacy are starter TEMPLATES. Fill in the [brackets] in legal.py and have a lawyer review them. Registration now requires accepting them (the time is recorded).
+- Not built yet: email verification and password reset, appeals, removing a person from a live room, reporting live-chat messages, automatic image/video scanning.

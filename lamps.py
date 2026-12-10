@@ -2,7 +2,7 @@
 import os
 from datetime import datetime, timedelta
 from flask import jsonify, request
-import media
+import media, safety
 
 SCHEMA = """
 create table if not exists lamps(id integer primary key, user_id int, kind text, body text, media text, bg text, vis text, created text);
@@ -37,11 +37,12 @@ def register(app, db, me, err, now):
     @app.get("/api/lamps")
     def l_list():
         cleanup(); m = me() or 0
+        hs = ",".join(map(str, safety.hidden(db(), m))) or "0"
         rows = db().execute(f"""select l.id,l.user_id uid,l.kind,l.body,l.media,l.bg,l.created,u.name,u.photo,
             (select count(*) from lamp_views where lamp_id=l.id and user_id=?1) seen,
             (select count(*) from lamp_amens where lamp_id=l.id and user_id=?1) amen,
             (select count(*) from lamp_views where lamp_id=l.id) views, (select count(*) from lamp_amens where lamp_id=l.id) amens
-            from lamps l join users u on u.id=l.user_id where l.created >= ?2 and {VIS} order by l.id""", (m, cutoff())).fetchall()
+            from lamps l join users u on u.id=l.user_id where l.created >= ?2 and {VIS} and l.user_id not in ({hs}) order by l.id""", (m, cutoff())).fetchall()
         groups = {}
         for r in rows:
             g = groups.setdefault(r["uid"], {"uid": r["uid"], "name": r["name"], "photo": r["photo"], "lamps": []})
@@ -92,7 +93,7 @@ def register(app, db, me, err, now):
     def l_reply(lid):
         if not me(): return err("Please log in first", 401)
         l = visible(lid)
-        if not l or l["user_id"] == me(): return err("You can’t reply to that Lamp")
+        if not l or l["user_id"] == me() or l["user_id"] in safety.hidden(db(), me(), mutes=False): return err("You can’t reply to that Lamp")
         b = str(request.get_json(force=True).get("body", "")).strip()[:500]
         if not b: return err("Write a reply first")
         db().execute("insert into messages(sender,recipient,body,created) values(?,?,?,?)", (me(), l["user_id"], "Replied to your Lamp: " + b, now()))

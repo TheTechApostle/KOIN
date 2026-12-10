@@ -63,16 +63,21 @@ function paintPrev() {
   $("#cclear").onclick = () => setMedia(null, null);
 }
 function setMedia(type, file) { cm = file ? {type, file} : {type: null, file: null}; paintPrev(); syncBlend(); }
+let blOpen = false;
 function syncBlend() {
   const ta = $("#ptext"), ok = !cm.file && ta.value.length <= 220, id = ok ? (cbg === "auto" ? AUTO[ckind] : cbg) : "";
-  $("#blends").classList.toggle("d-none", !ok);
+  $("#bltoggle").classList.toggle("d-none", !ok); $("#bltoggle").classList.toggle("on", !!id);
+  $("#blends").classList.toggle("d-none", !(ok && blOpen));
   ta.style.background = id ? blendCss(id) : ""; ta.style.color = id ? blendInk(id) : ""; ta.classList.toggle("cbta", !!id);
-  if (ok && !$("#blends").childElementCount) blendBar($("#blends"), () => cbg, v => { cbg = v; syncBlend(); });
+  if (ok && blOpen && !$("#blends").childElementCount) blendBar($("#blends"), () => cbg, v => { cbg = v; syncBlend(); });
 }
 const pick = (sel, type) => $(sel).onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) validFile(type, f, () => setMedia(type, f)); };
 pick("#pimg", "image"); pick("#pvid", "video"); pick("#paud", "audio");
 $("#prec").onclick = () => recordAudio($("#prec"), f => setMedia("audio", f), 180);
 $("#ptext").addEventListener("input", syncBlend);
+$("#bltoggle").onclick = () => { blOpen = !blOpen; syncBlend(); };
+const KL = {post: ["fa-pen", "Post"], prayer: ["fa-hands-praying", "Prayer"], testimony: ["fa-star", "Testimony"]};
+$("#kinds").addEventListener("click", () => { const k = KL[ckind]; $("#kindlbl").innerHTML = `<i class="fa-solid ${k[0]}"></i><span class="d-none d-sm-inline"> ${k[1]}</span>`; });
 $("#kinds").addEventListener("click", () => setTimeout(syncBlend, 0));
 $("#ppost").onclick = async () => {
   if (!me.id) return;
@@ -84,7 +89,7 @@ $("#ppost").onclick = async () => {
   const r = await fetch("/api/posts", {method: "POST", body: fd}), j = await r.json().catch(() => ({}));
   $("#ppost").disabled = false;
   if (!r.ok) return note(j.error || "Could not post");
-  $("#ptext").value = ""; cbg = ""; $("#blends").innerHTML = ""; setMedia(null, null); loadFeed();
+  $("#ptext").value = ""; cbg = ""; blOpen = false; $("#blends").innerHTML = ""; setMedia(null, null); loadFeed();
 };
 syncBlend();
 
@@ -93,14 +98,14 @@ let LG = [], vg = 0, vi = 0, vt = null, vel = null, vdone = false, vT0 = 0, vDur
 async function lampsLoad(show) {
   const box = $("#lamps"); box.classList.toggle("d-none", !show); if (!show) return;
   LG = await api("lamps");
-  box.innerHTML = `<div class="card p-3"><div class="lamprow"><button class="lamp" data-l="new"><span class="lring"><span class="lplus">${av(me.name, 58, me.photo)}<i class="fa-solid fa-plus"></i></span></span><small>Light a Lamp</small></button>` +
+  box.innerHTML = `<div class="card p-3"><div class="lamprow"><button class="lamp" data-l="new"><span class="lring"><span class="lplus">${av(me.name, 58, me.photo)}<i class="fa-solid fa-plus"></i></span></span><small>New Lamp</small></button>` +
     LG.map((g, i) => `<button class="lamp" data-l="open" data-i="${i}"><span class="lring ${g.unseen ? "unseen" : ""}">${av(g.name, 58, g.photo)}</span><small>${g.uid === me.id ? "Your Lamp" : esc(g.name.split(" ")[0])}</small></button>`).join("") + `</div></div>`;
 }
 $("#lamps").onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return; b.dataset.l === "new" ? lampMaker() : openLamps(+b.dataset.i); };
 
 // ---- Lamps: the viewer
 document.body.insertAdjacentHTML("beforeend", `<div id="lampView" class="d-none"><div class="vbg" id="vbg"></div><div class="vwrap"><div class="vbars" id="vbars"></div>
-  <div class="vhead"><span id="vav"></span><div class="flex-grow-1"><b id="vname"></b><div class="small opacity-75" id="vtime"></div></div><button class="vbtn" id="vdel" title="Delete"><i class="fa-regular fa-trash-can"></i></button><button class="vbtn" id="vx" title="Close"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="vhead"><span id="vav"></span><div class="flex-grow-1"><b id="vname"></b><div class="small opacity-75" id="vtime"></div></div><button class="vbtn" id="vflag" title="Report"><i class="fa-regular fa-flag"></i></button><button class="vbtn" id="vdel" title="Delete"><i class="fa-regular fa-trash-can"></i></button><button class="vbtn" id="vx" title="Close"><i class="fa-solid fa-xmark"></i></button></div>
   <div class="vstage" id="vstage"></div><div class="vzone l" id="vprev"></div><div class="vzone r" id="vnext"></div><div class="vfoot" id="vfoot"></div></div></div>`);
 function imgBlend(img) {
   try { const c = document.createElement("canvas"); c.width = c.height = 2; const x = c.getContext("2d"); x.drawImage(img, 0, 0, 2, 2); const d = x.getImageData(0, 0, 2, 2).data;
@@ -115,7 +120,7 @@ function showLamp() {
   clearInterval(vt); if (vel) { vel.pause(); vel = null; } vdone = false; vPaused = false;
   const g = LG[vg], l = g.lamps[vi], own = g.uid === me.id, st = $("#vstage"), a = ago(l.created);
   $("#vbars").innerHTML = g.lamps.map((_, i) => `<span><i style="width:${i < vi ? 100 : 0}%"></i></span>`).join("");
-  $("#vav").innerHTML = av(g.name, 38, g.photo); $("#vname").textContent = g.name; $("#vtime").textContent = a === "just now" ? a : a + " ago"; $("#vdel").classList.toggle("d-none", !own);
+  $("#vav").innerHTML = av(g.name, 38, g.photo); $("#vname").textContent = g.name; $("#vtime").textContent = a === "just now" ? a : a + " ago"; $("#vdel").classList.toggle("d-none", !own); $("#vflag").classList.toggle("d-none", own);
   const bgId = l.bg && l.bg !== "auto" ? l.bg : (l.kind === "text" || l.kind === "audio" ? "royal" : "");
   $("#vbg").style.background = bgId ? blendCss(bgId) : "#111";
   let html = "", dur = 6000;
@@ -149,6 +154,9 @@ function showLamp() {
     $("#vpanel").innerHTML = `<div class="vpanel">${ps.map(p => `<div class="d-flex gap-2 align-items-center mb-1">${av(p.name, 26, p.photo)}${esc(p.name)}</div>`).join("") || "No one has viewed this yet."}</div>`;
   };
 }
+$("#vflag").onclick = () => { const g = LG[vg]; vPaused = true; vPauseAt = Date.now(); if (vel) vel.pause();
+  $("#reportModal").addEventListener("hidden.bs.modal", () => { if (vPaused) { vT0 += Date.now() - vPauseAt; vPaused = false; if (vel) vel.play().catch(() => {}); } }, {once: true});
+  openReport("lamp", g.lamps[vi].id, g.uid, g.name); };
 $("#vx").onclick = closeLamps; $("#vnext").onclick = nextLamp; $("#vprev").onclick = prevLamp;
 $("#vdel").onclick = async () => {
   if (!confirm("Delete this Lamp?")) return; const g = LG[vg], l = g.lamps[vi]; await api("lamps/" + l.id, "DELETE");

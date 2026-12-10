@@ -2,6 +2,7 @@
 import re
 from datetime import datetime, timedelta
 from flask import jsonify, request
+import safety
 
 SCHEMA = """
 create table if not exists post_tags(post_id int, tag text, primary key(post_id, tag));
@@ -32,9 +33,10 @@ def register(app, db, me, err, now):
     @app.get("/api/mention")
     def t_mention():
         q = "%" + request.args.get("q", "").strip().lstrip("@") + "%"
+        hs = ",".join(map(str, safety.hidden(db(), me() or 0, mutes=False))) or "0"
         rows = db().execute(f"""select u.id,u.name,u.handle,u.photo,
             (u.id in (select addressee from friends where requester=?1 and status='accepted') or u.id in (select requester from friends where addressee=?1 and status='accepted')) isfriend
-            from users u where u.id!=?1 and u.handle is not null and (u.name like ?2 or u.handle like ?2) and {TAGGABLE}
+            from users u where u.id!=?1 and u.id not in ({hs}) and u.handle is not null and (u.name like ?2 or u.handle like ?2) and {TAGGABLE}
             order by isfriend desc, u.name limit 8""", (me() or 0, q)).fetchall()
         return jsonify([dict(r) for r in rows])
 

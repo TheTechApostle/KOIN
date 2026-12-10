@@ -39,7 +39,7 @@
         <div class="fld"><i class="fa-solid fa-lock l"></i><input id="rp" type="password" placeholder="Password (8+ characters)" minlength="8" required><button type="button" class="eye" data-eye="rp"><i class="fa-regular fa-eye"></i></button></div>
         <div class="pwbar"><i id="pwb"></i></div>
         <div class="fld"><i class="fa-solid fa-shield-halved l"></i><input id="rp2" type="password" placeholder="Confirm password" required></div>
-        <label class="small d-flex gap-2 mb-2"><input type="checkbox" id="rt"> I’ll be kind, respectful and honest in this community.</label>
+        <label class="small d-flex gap-2 mb-2"><input type="checkbox" id="rt"> I agree to the <a href="/legal/terms" target="_blank" class="text-white">Terms</a>, <a href="/legal/privacy" target="_blank" class="text-white">Privacy Policy</a> and <a href="/legal/guidelines" target="_blank" class="text-white">Community Guidelines</a>.</label>
         <div class="aerr" id="aerr2"></div>
         <button class="btn-gold">Join the walk <i class="fa-solid fa-arrow-right ms-1"></i></button>
       </form>
@@ -62,7 +62,7 @@
     <a class="ib" data-v="messages" href="#/messages" title="Messages"><i class="fa-solid fa-comment-dots"></i><span class="bdg d-none" id="bm"></span></a>
     <a class="ib" data-v="alerts" href="#/alerts" title="Notifications"><i class="fa-solid fa-bell"></i><span class="bdg d-none" id="ba"></span></a>
     <div class="dropdown"><button class="avbtn" data-bs-toggle="dropdown" id="umenu"></button>
-      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" id="myprof" href="#/profile"><i class="fa-regular fa-user me-2"></i>My profile</a></li><li class="d-md-none"><a class="dropdown-item" href="#/bible"><i class="fa-solid fa-book-bible me-2"></i>Bible</a></li><li class="d-md-none"><a class="dropdown-item" href="#/churches"><i class="fa-solid fa-church me-2"></i>Churches</a></li><li><button class="dropdown-item" data-a="logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button></li></ul></div>
+      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" id="myprof" href="#/profile"><i class="fa-regular fa-user me-2"></i>My profile</a></li><li><a class="dropdown-item" href="#/settings"><i class="fa-solid fa-gear me-2"></i>Settings &amp; privacy</a></li><li id="modlink" class="d-none"><a class="dropdown-item" href="#/mod"><i class="fa-solid fa-user-shield me-2"></i>Moderation</a></li><li class="d-md-none"><a class="dropdown-item" href="#/bible"><i class="fa-solid fa-book-bible me-2"></i>Bible</a></li><li class="d-md-none"><a class="dropdown-item" href="#/churches"><i class="fa-solid fa-church me-2"></i>Churches</a></li><li><button class="dropdown-item" data-a="logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button></li></ul></div>
   </div>
 </div></nav>
 <div class="container-xl py-3"><div class="row g-3">
@@ -74,16 +74,24 @@
       <div id="ghead"></div>
       <div class="card p-3 mb-3" id="composer">
         <div class="d-flex gap-2"><span id="cav"></span><textarea id="ptext" class="form-control composer" rows="2" placeholder="What’s on your heart?"></textarea></div>
-        <div class="small text-muted mt-2"><i class="fa-solid fa-at"></i> Tag friends with @ &nbsp;·&nbsp; <i class="fa-solid fa-hashtag"></i> add a topic with #</div>
-        <div id="cprev"></div><div class="blends my-2" id="blends"></div><div class="pills my-2" id="kinds"><button class="on" data-k="post"><i class="fa-solid fa-pen"></i> Post</button><button data-k="prayer"><i class="fa-solid fa-hands-praying"></i> Prayer request</button><button data-k="testimony"><i class="fa-solid fa-star"></i> Testimony</button></div>
-        <div class="d-flex gap-2 flex-wrap align-items-center">
-          <label class="btn btn-sm btn-light mb-0"><i class="fa-regular fa-image text-success"></i> Photo<input type="file" id="pimg" accept="image/*" hidden></label>
-          <label class="btn btn-sm btn-light mb-0"><i class="fa-solid fa-video text-danger"></i> Video<input type="file" id="pvid" accept="video/*" hidden></label>
-          <label class="btn btn-sm btn-light mb-0"><i class="fa-solid fa-music text-primary"></i> Audio<input type="file" id="paud" accept="audio/*" hidden></label>
-          <button type="button" class="btn btn-sm btn-light" id="prec"><i class="fa-solid fa-microphone text-danger"></i> Record</button>
-          <span id="popts" class="d-none small"><label class="me-2"><input type="checkbox" id="purg"> Urgent</label><label><input type="checkbox" id="panon"> Anonymous</label></span>
-          <button class="btn btn-mcw ms-auto px-4" id="ppost"><i class="fa-solid fa-paper-plane me-1"></i> Post</button>
+        <div class="composer-hint small text-muted mt-2"><i class="fa-solid fa-at"></i> tag friends &nbsp;·&nbsp; <i class="fa-solid fa-hashtag"></i> add a topic</div>
+        <div id="cprev"></div>
+        <div class="blends mt-2 d-none" id="blends"></div>
+        <div class="d-flex align-items-center justify-content-between gap-2 mt-2 flex-wrap">
+          <div class="d-flex align-items-center gap-1">
+            <label class="ctool" title="Photo"><i class="fa-regular fa-image text-success"></i><input type="file" id="pimg" accept="image/*" hidden></label>
+            <label class="ctool" title="Video (30 seconds max)"><i class="fa-solid fa-video text-danger"></i><input type="file" id="pvid" accept="video/*" hidden></label>
+            <label class="ctool" title="Upload audio"><i class="fa-solid fa-music text-primary"></i><input type="file" id="paud" accept="audio/*" hidden></label>
+            <button type="button" class="ctool" id="prec" title="Record your voice"><i class="fa-solid fa-microphone text-danger"></i></button>
+            <button type="button" class="ctool" id="bltoggle" title="Colour background"><i class="fa-solid fa-palette" style="color:#a855f7"></i></button>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="dropdown"><button type="button" class="kindbtn" data-bs-toggle="dropdown" aria-label="Post type"><span id="kindlbl"><i class="fa-solid fa-pen"></i><span class="d-none d-sm-inline"> Post</span></span><i class="fa-solid fa-chevron-down" style="font-size:10px"></i></button>
+              <div class="dropdown-menu dropdown-menu-end" id="kinds"><button type="button" class="dropdown-item on" data-k="post"><i class="fa-solid fa-pen me-2"></i>Post</button><button type="button" class="dropdown-item" data-k="prayer"><i class="fa-solid fa-hands-praying me-2"></i>Prayer request</button><button type="button" class="dropdown-item" data-k="testimony"><i class="fa-solid fa-star me-2"></i>Testimony</button></div></div>
+            <button class="btn btn-mcw btn-sm px-3" id="ppost" style="height:34px"><i class="fa-solid fa-paper-plane me-1"></i>Post</button>
+          </div>
         </div>
+        <div id="popts" class="d-none small mt-2"><label class="me-3"><input type="checkbox" id="purg"> Urgent</label><label><input type="checkbox" id="panon"> Post anonymously</label></div>
       </div>
       <div class="pills mb-3" id="ftabs"><button class="on" data-s="all">Everyone</button><button data-s="following">Friends &amp; following</button><button data-k="prayer">Prayer</button><button data-k="testimony">Testimonies</button></div>
       <div id="feed"></div>
@@ -115,6 +123,8 @@
     <div class="view d-none" id="v-live"></div>
     <div class="view d-none" id="v-friends"></div>
     <div class="view d-none" id="v-post"></div>
+    <div class="view d-none" id="v-settings"></div>
+    <div class="view d-none" id="v-mod"></div>
     <div class="view d-none" id="v-war"></div>
     <div class="view d-none" id="v-invite"></div>
     <div class="view d-none" id="v-groups">
@@ -139,5 +149,6 @@
 <script src="{{ url_for('static', filename='war.js') }}"></script>
 <script src="{{ url_for('static', filename='lamps.js') }}"></script>
 <script src="{{ url_for('static', filename='tags.js') }}"></script>
+<script src="{{ url_for('static', filename='safety.js') }}"></script>
 </body>
 </html>

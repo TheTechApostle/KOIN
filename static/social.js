@@ -27,7 +27,7 @@ $("#rf").onsubmit = e => {
   e.preventDefault(); const er = $("#aerr2"); er.textContent = "";
   if ($("#rp").value !== $("#rp2").value) return er.textContent = "Passwords do not match";
   if (!$("#rt").checked) return er.textContent = "Please accept the community promise";
-  const fd = new FormData(); fd.append("name", $("#rn").value); fd.append("email", $("#re").value); fd.append("city", $("#rc").value); fd.append("password", $("#rp").value);
+  const fd = new FormData(); fd.append("name", $("#rn").value); fd.append("email", $("#re").value); fd.append("city", $("#rc").value); fd.append("password", $("#rp").value); fd.append("terms", "1");
   if ($("#rphoto").files[0]) fd.append("photo", $("#rphoto").files[0]);
   authReq("/api/register", fd, "#aerr2");
 };
@@ -38,9 +38,9 @@ async function who() {
   me = await api("me"); document.body.classList.toggle("authed", !!me.id);
   if (!me.id) return;
   $("#umenu").innerHTML = av(me.name, 34, me.photo); $("#myprof").href = "#/profile/" + me.id; $("#cav").innerHTML = av(me.name, 42, me.photo);
-  badge("#bm", me.msgs); badge("#ba", me.alerts); badge("#bf", me.reqs);
+  badge("#bm", me.msgs); badge("#ba", me.alerts); badge("#bf", me.reqs); if (window.safetyInit) safetyInit();
   $("#left").innerHTML = `<div class="lcover"></div><div class="p-3 pt-0"><a href="#/profile/${me.id}" class="d-block text-center text-decoration-none text-dark mb-2"><div class="pav d-inline-block rounded-circle">${av(me.name, 76, me.photo)}</div><div class="fw-bold mt-1">${esc(me.name)}</div></a>
-    <div class="lmenu"><a href="#/feed"><i class="fa-solid fa-house"></i> Home</a><a href="#/profile/${me.id}"><i class="fa-regular fa-user"></i> My profile</a><a href="#/friends"><i class="fa-solid fa-user-group"></i> Friends</a><a href="#/groups"><i class="fa-solid fa-users"></i> Groups</a><a href="#/bible"><i class="fa-solid fa-book-bible"></i> Bible</a><a href="#/churches"><i class="fa-solid fa-church"></i> Churches</a><a href="#/live"><i class="fa-solid fa-video"></i> Live fellowship</a><a href="#/war"><i class="fa-solid fa-shield-halved"></i> War room</a><a href="#/messages"><i class="fa-solid fa-comment-dots"></i> Messages</a></div></div>`;
+    <div class="lmenu"><a href="#/feed"><i class="fa-solid fa-house"></i> Home</a><a href="#/profile/${me.id}"><i class="fa-regular fa-user"></i> My profile</a><a href="#/friends"><i class="fa-solid fa-user-group"></i> Friends</a><a href="#/groups"><i class="fa-solid fa-users"></i> Groups</a><a href="#/bible"><i class="fa-solid fa-book-bible"></i> Bible</a><a href="#/churches"><i class="fa-solid fa-church"></i> Churches</a><a href="#/live"><i class="fa-solid fa-video"></i> Live fellowship</a><a href="#/war"><i class="fa-solid fa-shield-halved"></i> War room</a><a href="#/messages"><i class="fa-solid fa-comment-dots"></i> Messages</a><a href="#/settings"><i class="fa-solid fa-gear"></i> Settings &amp; privacy</a></div></div>`;
   if (window.trendLoad) trendLoad();
   const ps = await api("people");
   $("#ppl").innerHTML = ps.map(p => `<div class="d-flex gap-2 align-items-center mt-3">${av(p.name, 38, p.photo)}<a class="text-decoration-none text-dark flex-grow-1 small fw-semibold" href="#/profile/${p.id}">${esc(p.name)}<div class="text-muted fw-normal">${esc(p.city || "")}</div></a><button class="btn btn-sm btn-light" data-a="fadd" data-id="${p.id}" title="Add friend"><i class="fa-solid fa-user-plus"></i></button></div>`).join("") || '<div class="small text-muted mt-2">No suggestions yet.</div>';
@@ -52,7 +52,7 @@ function cnode(c, kids, depth, pid) {
   const rs = kids[c.id] || [], open = openSet.has("c" + c.id), lk = "class=\"text-muted fw-semibold text-decoration-none\"";
   return `<div class="mt-2 ${depth && depth < 3 ? "rep" : ""}"><div class="d-flex gap-2">${av(c.name, depth ? 26 : 30, c.photo)}<div class="flex-grow-1">
     <div class="bg-light rounded-4 px-3 py-1 small"><b>${esc(c.name)}</b> ${rich(c.body)}</div>
-    <div class="small ps-2"><a href="#" ${lk} data-a="reply" data-id="${c.id}">Reply</a>${rs.length ? ` · <a href="#" ${lk} data-a="toggle" data-id="c${c.id}">${open ? "Hide" : "View"} ${rs.length} ${rs.length > 1 ? "replies" : "reply"}</a>` : ""}${c.own ? ` · <a href="#" class="text-muted text-decoration-none" data-a="delc" data-id="${c.id}">Delete</a>` : ""}</div>
+    <div class="small ps-2"><a href="#" ${lk} data-a="reply" data-id="${c.id}">Reply</a>${rs.length ? ` · <a href="#" ${lk} data-a="toggle" data-id="c${c.id}">${open ? "Hide" : "View"} ${rs.length} ${rs.length > 1 ? "replies" : "reply"}</a>` : ""}${c.own ? ` · <a href="#" class="text-muted text-decoration-none" data-a="delc" data-id="${c.id}">Delete</a>` : ` · <a href="#" class="text-muted text-decoration-none" data-s="report" data-k="comment" data-id="${c.id}" data-u="${c.uid}" data-n="${esc(c.name)}">Report</a>`}</div>
     <div class="input-group input-group-sm mt-1 d-none" id="rb${c.id}"><input class="form-control rounded-start-pill cin" id="r${c.id}" placeholder="Reply to ${esc(c.name)}…"><button class="btn btn-light rounded-end-pill" data-a="rp" data-id="${c.id}" data-pid="${pid}"><i class="fa-solid fa-paper-plane"></i></button></div>
   </div></div>${open ? rs.map(r => cnode(r, kids, depth + 1, pid)).join("") : ""}</div>`;
 }
@@ -67,7 +67,7 @@ function thread(p) {
 const post = p => `<div class="card p-3 mb-3">
   <div class="d-flex gap-2 align-items-center">${av(p.name, 42, p.photo)}<div>${p.uid ? `<a href="#/profile/${p.uid}" class="fw-semibold text-decoration-none text-dark">${esc(p.name)}</a>` : `<b>Anonymous</b>`}${p.cgrp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/g/${p.cid}" class="text-decoration-none">${esc(p.cgrp)}</a></small>` : ""}${p.grp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/group/${p.gid}" class="text-decoration-none">${esc(p.grp)}</a></small>` : ""}
     <div class="small text-muted"><a href="#/post/${p.id}" class="text-muted text-decoration-none">${ago(p.created)}</a> · ${KIND[p.kind]}${p.urgent ? ' · <span class="text-danger fw-bold"><i class="fa-solid fa-circle-exclamation"></i> Urgent</span>' : ""}</div></div>
-    ${p.own ? `<button class="btn btn-sm ms-auto text-muted" data-a="del" data-id="${p.id}" title="Delete"><i class="fa-regular fa-trash-can"></i></button>` : ""}</div>
+    <div class="dropdown ms-auto"><button class="btn btn-sm text-muted" data-bs-toggle="dropdown" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button><ul class="dropdown-menu dropdown-menu-end">${p.own ? `<li><button class="dropdown-item" data-a="del" data-id="${p.id}"><i class="fa-regular fa-trash-can me-2"></i>Delete post</button></li>` : `<li><button class="dropdown-item" data-s="report" data-k="post" data-id="${p.id}" data-u="${p.uid || 0}" data-n="${esc(p.name)}"><i class="fa-regular fa-flag me-2"></i>Report post</button></li>${p.uid ? `<li><button class="dropdown-item" data-s="mute" data-id="${p.uid}"><i class="fa-regular fa-bell-slash me-2"></i>Mute ${esc(p.name)}</button></li><li><button class="dropdown-item text-danger" data-s="block" data-id="${p.uid}" data-n="${esc(p.name)}"><i class="fa-solid fa-ban me-2"></i>Block ${esc(p.name)}</button></li>` : ""}`}</ul></div></div>
   ${postBody(p)}
   <div class="small text-muted mb-1"><i class="fa-solid fa-hands-praying"></i> ${p.likes}${p.kind === "prayer" ? ` · <i class="fa-solid fa-dove"></i> ${p.praying} praying` : ""} · ${p.comments.length} comments</div>
   <div class="d-flex gap-1 border-top pt-1">
@@ -143,7 +143,7 @@ async function profile(id) {
     <div class="text-muted small">${u.city ? `<i class="fa-solid fa-location-dot"></i> ${esc(u.city)}` : ""}</div><p class="mt-2">${esc(u.bio || "")}</p>
     <div class="small mb-3"><b>${rel.count}</b> friends · <b>${u.followers}</b> followers · <b>${u.following}</b> following</div>
     ${mine ? '<button class="btn btn-light btn-sm" id="editp"><i class="fa-solid fa-pen me-1"></i>Edit profile</button> <label class="btn btn-light btn-sm mb-0"><i class="fa-solid fa-camera me-1"></i>Change photo<input type="file" id="newph" accept="image/*" hidden></label>'
-    : `<div class="d-flex gap-2 justify-content-center flex-wrap">${fb}<button class="btn btn-light btn-sm" data-a="follow" data-id="${u.id}">${u.fol ? "Following" : "Follow"}</button><a class="btn btn-light btn-sm" href="#/messages/${u.id}"><i class="fa-solid fa-comment-dots me-1"></i>Message</a></div>`}</div></div><div id="pfeed"></div>`;
+    : `<div class="d-flex gap-2 justify-content-center flex-wrap">${fb}<button class="btn btn-light btn-sm" data-a="follow" data-id="${u.id}">${u.fol ? "Following" : "Follow"}</button><a class="btn btn-light btn-sm" href="#/messages/${u.id}"><i class="fa-solid fa-comment-dots me-1"></i>Message</a><div class="dropdown"><button class="btn btn-light btn-sm" data-bs-toggle="dropdown" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button><ul class="dropdown-menu"><li><button class="dropdown-item" data-s="report" data-k="user" data-id="${u.id}" data-u="${u.id}" data-n="${esc(u.name)}"><i class="fa-regular fa-flag me-2"></i>Report</button></li><li><button class="dropdown-item" data-s="mute" data-id="${u.id}"><i class="fa-regular fa-bell-slash me-2"></i>Mute</button></li><li><button class="dropdown-item text-danger" data-s="block" data-id="${u.id}" data-n="${esc(u.name)}"><i class="fa-solid fa-ban me-2"></i>Block</button></li></ul></div></div>`}</div></div><div id="pfeed"></div>`;
   if (mine) {
     $("#editp").onclick = async () => { const bio = prompt("About you", u.bio || ""); if (bio === null) return; const city = prompt("Your city", u.city || ""); const handle = prompt("Your @handle (letters, numbers, underscore)", u.handle || ""); await api("me/profile", "PUT", {bio, city: city || "", handle: handle || ""}); await who(); go(); };
     $("#newph").onchange = async e => { const fd = new FormData(); fd.append("photo", e.target.files[0]); const r = await fetch("/api/me/photo", {method: "POST", body: fd}); if (!r.ok) note((await r.json().catch(() => ({}))).error || "Upload failed"); await who(); go(); };
@@ -320,6 +320,7 @@ async function go() {
   else if (v === "profile") profile(a || me.id); else if (v === "churches") churches(); else if (v === "live") a ? liveRoom(a) : liveList();
   else if (v === "friends") friendsPage(); else if (v === "groups") groupsPage(); else if (v === "invite") invitePage(a); else if (v === "war") a ? warRoom(a) : warList();
   else if (v === "post") postPage(a); else if (v === "tag") tagPage(a); else if (v === "u") userByHandle(a);
+  else if (v === "settings") settingsPage(); else if (v === "mod") modPage();
 }
 addEventListener("hashchange", () => me.id && go());
 (async () => { await who(); if (me.id) go(); })();

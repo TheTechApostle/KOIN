@@ -1,6 +1,7 @@
 """Friends (requests, accept, unfriend) and community groups with shareable invite links."""
 import uuid
 from flask import jsonify, request
+import safety
 
 SCHEMA = """
 create table if not exists friends(requester int, addressee int, status text, created text, primary key(requester, addressee));
@@ -27,7 +28,7 @@ def register(app, db, me, err, now):
     @app.post("/api/friends/<int:uid>")
     def f_add(uid):
         if not me(): return err("Please log in first", 401)
-        if uid == me() or not q1("select 1 from users where id=?", uid): return err("You can’t add that person")
+        if uid == me() or uid in safety.hidden(db(), me(), mutes=False) or not q1("select 1 from users where id=?", uid): return err("You can’t add that person")
         s = state(uid)
         if s == "received": return f_accept(uid)
         if s == "none":
