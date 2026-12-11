@@ -128,6 +128,7 @@
     <div class="view d-none" id="v-friends"></div>
     <div class="view d-none" id="v-post"></div>
     <div class="view d-none" id="v-settings"></div>
+    <div class="view d-none" id="v-cstudio"></div>
     <div class="view d-none" id="v-mod"></div>
     <div class="view d-none" id="v-war"></div>
     <div class="view d-none" id="v-invite"></div>
@@ -144,6 +145,7 @@
     <div class="wk mb-3"><small class="opacity-75 fw-semibold">VERSE OF THE WEEK</small><div class="verse" id="wtxt"></div><small id="wref"></small><div><button class="btn btn-sm btn-light mt-2" id="wplay"><i class="fa-solid fa-volume-high me-1"></i> Listen</button></div></div>
     <div class="card p-3"><b>People you may know</b><div id="ppl"></div></div>
     <div class="card p-3 mt-3"><b><i class="fa-solid fa-hashtag me-1 text-primary"></i>Trending topics</b><div id="trend" class="mt-2"></div></div>
+    <div class="card p-3 mt-3"><b><i class="fa-solid fa-circle text-success me-1" style="font-size:9px"></i>Online now</b><div id="onl"><div class="small text-muted mt-2">Checking…</div></div></div>
   </div>
 </div></div>
 <nav id="bnav" class="bnav d-md-none" aria-label="Main">
@@ -178,5 +180,7 @@
 <script src="{{ url_for('static', filename='tags.js') }}"></script>
 <script src="{{ url_for('static', filename='safety.js') }}"></script>
 <script src="{{ url_for('static', filename='mobile.js') }}"></script>
+<script src="{{ url_for('static', filename='church.js') }}"></script>
+<script src="{{ url_for('static', filename='presence.js') }}"></script>
 </body>
 </html>

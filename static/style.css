@@ -149,3 +149,25 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}img,video,iframe{max-w
 @keyframes wmshine{to{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.wordmark{animation:none}}
 .brand{font-family:Cinzel,"Playfair Display",Georgia,serif;font-weight:800;letter-spacing:.14em}
+/* ---------- church pages and studio */
+.chcover{height:160px;background-size:cover;background-position:center}.chhead{margin-top:-46px}
+.chlogo{width:92px;height:92px;border-radius:26px;background:#fff;border:4px solid #fff;box-shadow:0 6px 20px rgba(40,20,90,.18);display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--ch,#6d3fd0);overflow:hidden;flex:none}.chlogo img{width:100%;height:100%;object-fit:cover}
+.chpage .btn-ch,.btn-ch{background:var(--ch,#6d3fd0);color:#fff;border:0;border-radius:12px}.btn-ch:hover{color:#fff;filter:brightness(1.1)}
+.chbar{background:var(--ch);color:#fff;border-radius:14px;padding:10px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:center;font-weight:600}
+.chtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px}.chtabs button{border:0;background:#fff;border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 2px 8px rgba(40,20,90,.06);flex:none}.chtabs button.on{background:var(--ch);color:#fff}
+.chpage .chip{background:#f1ecfb;color:var(--ch)}
+.nextcard{background:linear-gradient(135deg,var(--ch),#24115c);color:#fff;border-radius:18px;padding:16px}
+.progrow{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f0ecf7}.progrow .pt{width:88px;font-weight:700;font-size:13px;color:var(--ch);flex:none}
+.evcard{display:flex;gap:12px}.evdate{width:58px;border-radius:14px;background:#f1ecfb;text-align:center;padding:6px 0;flex:none;color:var(--ch)}.evdate b{display:block;font-size:22px;line-height:1.1}.evdate small{text-transform:uppercase;font-weight:700;font-size:11px}
+.evimg{width:100%;max-height:200px;object-fit:cover;border-radius:14px;margin-bottom:10px}
+.gal{columns:2 140px;column-gap:8px}.gal img{width:100%;border-radius:12px;margin-bottom:8px;cursor:zoom-in;break-inside:avoid}
+.tmcard{text-align:center}.tmcard img,.tmcard .ph{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 8px}.ph{background:#f1ecfb;color:var(--ch);display:flex;align-items:center;justify-content:center;font-size:28px}
+.sermthumb{position:relative;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:16/9}.sermthumb>img{width:100%;height:100%;object-fit:cover;opacity:.85}.sermthumb>button{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:20px}
+.sociallinks a{width:38px;height:38px;border-radius:50%;background:#f1ecfb;color:var(--ch);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-right:6px}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:2300;display:flex;align-items:center;justify-content:center;cursor:zoom-out}#lightbox img{max-width:96%;max-height:92%;border-radius:8px}
+.cvprev{height:120px;border-radius:14px}.swc{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;cursor:pointer;padding:0}.swc.on{box-shadow:0 0 0 3px #1d1630}
+#v-cstudio input[type=color]{width:34px;height:30px;border:0;padding:0;background:none}
+/* ---------- online status */
+.avw{position:relative;display:inline-block;line-height:0;flex:none}
+.odot{position:absolute;right:0;bottom:0;width:30%;min-width:10px;max-width:18px;aspect-ratio:1;border-radius:50%;background:#22c55e;border:2px solid #fff;box-sizing:border-box}
+.pstat{color:#6b6480}.pstat .on{color:#16a34a;font-weight:600}

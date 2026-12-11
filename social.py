@@ -30,10 +30,10 @@ def register(app, db, me, err, now):
 
     @app.get("/api/me")
     def whoami():
-        u = q1("select id,name,photo,handle,role from users where id=?", me() or 0)
+        u = q1("select id,name,photo,handle,role,coalesce(show_online,1) so from users where id=?", me() or 0)
         if not u: return jsonify(id=None, name=None)
         n = lambda t, c: q1(f"select count(*) from {t} where {c}=? and seen=0", u["id"])[0]
-        return jsonify(id=u["id"], name=u["name"], photo=u["photo"], handle=u["handle"], role=u["role"], alerts=n("notifs", "user_id"), msgs=n("messages", "recipient"), reqs=q1("select count(*) from friends where addressee=? and status='pending'", u["id"])[0])
+        return jsonify(id=u["id"], name=u["name"], photo=u["photo"], handle=u["handle"], role=u["role"], show_online=bool(u["so"]), alerts=n("notifs", "user_id"), msgs=n("messages", "recipient"), reqs=q1("select count(*) from friends where addressee=? and status='pending'", u["id"])[0])
 
     @app.get("/api/feed")
     def feed():
@@ -77,6 +77,8 @@ def register(app, db, me, err, now):
         f, img = request.form, None
         body, file = f.get("body", "").strip()[:2000], request.files.get("image")
         cid = int(f["community"]) if f.get("community") else None
+        gid = int(f["group"]) if f.get("group") else None
+        if gid and not q1("select 1 from members where group_id=? and user_id=?", gid, me()): return err("Join this church to post in its feed", 403)
         if cid and not q1("select 1 from cmembers where community_id=? and user_id=?", cid, me()): return err("Join the group to post in it", 403)
         vid = aud = None
         for k_ in ("image", "video", "audio"):
@@ -228,12 +230,13 @@ def register(app, db, me, err, now):
         if not me(): return err("Please log in first", 401)
         d = request.get_json(force=True)
         if not (d.get("name") and d.get("city")): return err("Church name and city are required")
+        if q1("select count(*) from churches where owner_id=?", me())[0] >= 3: return err("You can create up to 3 church pages")
         site = str(d.get("website", "")).strip()
         site = site if site.startswith(("http://", "https://")) else ("https://" + site if "." in site and ":" not in site else "")
         fl = lambda k: float(d[k]) if d.get(k) not in (None, "") else None
-        cur = db().execute("insert into churches(name,city,address,times,lat,lng,phone,website,about,denom) values(?,?,?,?,?,?,?,?,?,?)",
-                           (d["name"], d["city"], d.get("address", ""), d.get("times", ""), fl("lat"), fl("lng"), d.get("phone", ""), site, str(d.get("about", ""))[:600], d.get("denom", "")))
-        db().execute("insert into members values(?,?)", (cur.lastrowid, me())); db().commit(); return jsonify(ok=True)
+        cur = db().execute("insert into churches(name,city,address,times,lat,lng,phone,website,about,denom,owner_id) values(?,?,?,?,?,?,?,?,?,?,?)",
+                           (d["name"], d["city"], d.get("address", ""), d.get("times", ""), fl("lat"), fl("lng"), d.get("phone", ""), site, str(d.get("about", ""))[:600], d.get("denom", ""), me()))
+        db().execute("insert into members values(?,?)", (cur.lastrowid, me())); db().commit(); return jsonify(ok=True, id=cur.lastrowid)
 
     @app.post("/api/churches/<int:cid>/join")
     def join(cid):

@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from flask import jsonify, render_template, request, session
 from werkzeug.security import check_password_hash
 from legal import LEGAL
+import church as church_mod
 
 SCHEMA = """
 create table if not exists blocks(blocker int, blocked int, primary key(blocker, blocked));
@@ -11,7 +12,7 @@ create table if not exists mutes(muter int, muted int, primary key(muter, muted)
 create table if not exists reports(id integer primary key, reporter int, kind text, ref_id int, author int, reason text, note text, snap text, media text, created text, status text default 'open');
 create table if not exists mod_log(id integer primary key, mod_id int, action text, kind text, ref_id int, target int, note text, created text);
 """
-KINDS = ("post", "comment", "lamp", "user")
+KINDS = ("post", "comment", "lamp", "user", "church")
 REASONS = ("spam", "harassment", "hate", "sexual", "violence", "selfharm", "scam", "misinfo", "other")
 utc = lambda: datetime.utcnow().strftime("%Y-%m-%d %H:%M")
 
@@ -46,6 +47,9 @@ def snapshot(con, kind, ref):
     if kind == "lamp":
         r = con.execute("select user_id,kind,body,media from lamps where id=?", (ref,)).fetchone()
         return (r["user_id"], f"[{r['kind']} Lamp] " + (r["body"] or "")[:300], r["media"]) if r else None
+    if kind == "church":
+        r = con.execute("select owner_id,name,tagline,about from churches where id=?", (ref,)).fetchone()
+        return (r["owner_id"], f"[Church page] {r['name']}. {r['tagline'] or ''} {r['about'] or ''}"[:400], None) if r else None
     r = con.execute("select id,name,handle,bio from users where id=?", (ref,)).fetchone()
     return (r["id"], f"{r['name']} (@{r['handle']}) {r['bio'] or ''}"[:300], None) if r else None
 
@@ -72,6 +76,7 @@ def delete_content(con, kind, ref, uploads):
         unlink(r["media"])
         for sql in ("delete from lamp_views where lamp_id=?", "delete from lamp_amens where lamp_id=?", "delete from lamps where id=?"): con.execute(sql, (ref,))
         return r["user_id"]
+    if kind == "church": return church_mod.purge_church(con, ref, uploads)
     return None
 
 def purge_user(con, uid, uploads):
@@ -111,11 +116,13 @@ def register(app, db, me, err, now):
     @app.before_request
     def gate():
         if request.path.startswith("/api/") and me():
-            u = q1("select status,until from users where id=?", me())
+            u = q1("select status,until,last_seen from users where id=?", me())
             m = blocked_msg(u) if u else "This account no longer exists."
             if m:
                 session.clear()
                 if request.endpoint != "whoami": return jsonify(error=m), 403
+            elif not u["last_seen"] or u["last_seen"] < (datetime.utcnow() - timedelta(seconds=30)).strftime("%Y-%m-%d %H:%M:%S"):
+                db().execute("update users set last_seen=? where id=?", (datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"), me())); db().commit()
 
     @app.get("/legal/<page>")
     def s_legal(page):

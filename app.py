@@ -1,5 +1,5 @@
 import json, os, re, sqlite3, datetime, unicodedata, uuid
-import social, voice, live, community, warroom, lamps, media, tags, safety
+import social, voice, live, community, warroom, lamps, media, tags, safety, church, presence
 from flask import Flask, g, jsonify, request, session, render_template, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -64,10 +64,10 @@ def make_handle(con, name):
     return h
 
 def init():
-    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA)
+    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA + church.SCHEMA)
     # upgrade older databases in place (adds columns introduced in later versions)
-    for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text", "role": "text default 'user'", "status": "text default 'active'", "until": "text", "terms_at": "text"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text", "hidden": "int default 0"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int"},
-                        "churches": {"lat": "real", "lng": "real", "phone": "text", "website": "text", "about": "text", "denom": "text"}}.items():
+    for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text", "role": "text default 'user'", "status": "text default 'active'", "until": "text", "terms_at": "text", "last_seen": "text", "show_online": "int default 1"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text", "hidden": "int default 0"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int"},
+                        "churches": {"lat": "real", "lng": "real", "phone": "text", "website": "text", "about": "text", "denom": "text", "owner_id": "int", "tagline": "text", "logo": "text", "cover": "text", "color": "text", "mission": "text", "welcome": "text", "email": "text", "tz": "text", "social": "text", "give_url": "text", "verified": "int default 0", "announcement": "text", "languages": "text"}}.items():
         have = {r[1] for r in c.execute(f"pragma table_info({table})")}
         for col, typ in cols.items():
             if col not in have: c.execute(f"alter table {table} add column {col} {typ}")
@@ -133,7 +133,10 @@ def login():
     return jsonify(name=u["name"])
 
 @app.post("/api/logout")
-def logout(): session.clear(); return jsonify(ok=True)
+def logout():
+    if me():   # show "active a few minutes ago" instead of "online" once someone logs out
+        db().execute("update users set last_seen=? where id=?", (presence.ago(180), me())); db().commit()
+    session.clear(); return jsonify(ok=True)
 
 @app.get("/api/week")
 def week():
@@ -158,6 +161,8 @@ warroom.register(app, db, me, err, now)
 lamps.register(app, db, me, err, now)
 tags.register(app, db, me, err, now)
 safety.register(app, db, me, err, now)
+church.register(app, db, me, err, now)
+presence.register(app, db, me, err, now)
 init()
 if __name__ == "__main__":
     app.run(debug=True)

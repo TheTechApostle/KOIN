@@ -95,3 +95,19 @@ Optional soft music: put a royalty-free bed.mp3 in static/music.
 - Installable app (PWA): manifest, icons and a service worker (works on localhost or HTTPS). Android shows an Install tile; iPhone shows how to Add to Home Screen. The app shell opens offline; data is never cached.
 - Native share sheet for posts and invite links, plus a WhatsApp button for group invites.
 - Not included: push notifications (they need a server key and HTTPS).
+
+## v12: church pages and the Church Studio
+- Every church now has a modern page: cover photo, logo, tagline, accent colour, verified badge, announcement bar, and tabs for Home, Programs, Events, Sermons, Gallery, Team and Posts.
+- Home shows the next gathering with a live countdown (in the church's own time zone), a pastor's welcome, about and mission, coming-up events, a link to the church's own giving page, contact details, social links and a map with directions.
+- Church Studio (Manage page button, or right after creating a church): branding, about text, contact and links, weekly programs, events with photos (members are notified and can RSVP), sermons (YouTube link or audio file), photo gallery, leadership team, and page managers added by @handle.
+- Who can edit: the owner, managers the owner adds, and KOIN admins. The sample churches have no owner, so a KOIN admin edits them or transfers ownership to a real person.
+- Moderators/admins can mark a church as verified. Churches can be reported; a moderator can remove a church page.
+- Only members can post in a church's feed. Each person can own up to 3 church pages.
+- KOIN does not process payments. The Give button opens the church's own giving page.
+
+## v13: online status
+- A green dot shows when someone is online (active in the last 2 minutes) on their avatar in Messages, Friends and profiles. Otherwise you see "Active 5m ago" (shown for up to 24 hours, then nothing).
+- An "Online now" card (large screens) lists friends and people you follow who are active.
+- Who sees it: friends, people you follow or who follow you, and people you have messaged. Never strangers or blocked people.
+- Settings & privacy has a "Show when I'm online" switch. If you turn it off, others cannot see your status and you cannot see theirs.
+- How it works: any activity updates "last seen" (at most every 30 seconds), and an open tab sends a quiet heartbeat every minute. Logging out shows "active a few minutes ago".

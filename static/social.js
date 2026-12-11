@@ -38,7 +38,7 @@ async function who() {
   me = await api("me"); document.body.classList.toggle("authed", !!me.id);
   if (!me.id) return;
   $("#umenu").innerHTML = av(me.name, 34, me.photo); $("#myprof").href = "#/profile/" + me.id; $("#cav").innerHTML = av(me.name, 42, me.photo);
-  badge("#bm", me.msgs); badge("#ba", me.alerts); badge("#bf", me.reqs); badge("#bf2", me.reqs); badge("#ba2", me.alerts); if (window.safetyInit) safetyInit();
+  badge("#bm", me.msgs); badge("#ba", me.alerts); badge("#bf", me.reqs); badge("#bf2", me.reqs); badge("#ba2", me.alerts); if (window.safetyInit) safetyInit(); if (window.presenceTick) presenceTick();
   $("#left").innerHTML = `<div class="lcover"></div><div class="p-3 pt-0"><a href="#/profile/${me.id}" class="d-block text-center text-decoration-none text-dark mb-2"><div class="pav d-inline-block rounded-circle">${av(me.name, 76, me.photo)}</div><div class="fw-bold mt-1">${esc(me.name)}</div></a>
     <div class="lmenu"><a href="#/feed"><i class="fa-solid fa-house"></i> Home</a><a href="#/profile/${me.id}"><i class="fa-regular fa-user"></i> My profile</a><a href="#/friends"><i class="fa-solid fa-user-group"></i> Friends</a><a href="#/groups"><i class="fa-solid fa-users"></i> Groups</a><a href="#/bible"><i class="fa-solid fa-book-bible"></i> Bible</a><a href="#/churches"><i class="fa-solid fa-church"></i> Churches</a><a href="#/live"><i class="fa-solid fa-video"></i> Live fellowship</a><a href="#/war"><i class="fa-solid fa-shield-halved"></i> War room</a><a href="#/messages"><i class="fa-solid fa-comment-dots"></i> Messages</a><a href="#/settings"><i class="fa-solid fa-gear"></i> Settings &amp; privacy</a></div></div>`;
   if (window.trendLoad) trendLoad();
@@ -139,7 +139,7 @@ async function profile(id) {
     sent: `<button class="btn btn-light btn-sm" data-a="fdec" data-id="${u.id}"><i class="fa-regular fa-clock me-1"></i>Cancel request</button>`,
     received: `<button class="btn btn-mcw btn-sm" data-a="facc" data-id="${u.id}">Confirm request</button> <button class="btn btn-light btn-sm" data-a="fdec" data-id="${u.id}">Delete</button>`,
     friends: `<button class="btn btn-light btn-sm" data-a="fdel" data-id="${u.id}"><i class="fa-solid fa-user-check me-1 text-success"></i>Friends</button>`}[rel.state];
-  $("#v-profile").innerHTML = `<div class="card mb-3 text-center"><div class="pcover"></div><div class="p-3 pt-0"><div class="pav d-inline-block rounded-circle">${av(u.name, 96, u.photo)}</div><h4 class="mt-2 mb-0 brandfont">${esc(u.name)}</h4><div class="text-muted small">@${esc(u.handle || "")}</div>
+  $("#v-profile").innerHTML = `<div class="card mb-3 text-center"><div class="pcover"></div><div class="p-3 pt-0"><div class="pav d-inline-block rounded-circle">${avp(u.name, 96, u.photo, u.id)}</div><h4 class="mt-2 mb-0 brandfont">${esc(u.name)}</h4><div class="text-muted small">@${esc(u.handle || "")}</div><div class="small">${pst(u.id)}</div>
     <div class="text-muted small">${u.city ? `<i class="fa-solid fa-location-dot"></i> ${esc(u.city)}` : ""}</div><p class="mt-2">${esc(u.bio || "")}</p>
     <div class="small mb-3"><b>${rel.count}</b> friends · <b>${u.followers}</b> followers · <b>${u.following}</b> following</div>
     ${mine ? '<button class="btn btn-light btn-sm" id="editp"><i class="fa-solid fa-pen me-1"></i>Edit profile</button> <label class="btn btn-light btn-sm mb-0"><i class="fa-solid fa-camera me-1"></i>Change photo<input type="file" id="newph" accept="image/*" hidden></label>'
@@ -148,20 +148,23 @@ async function profile(id) {
     $("#editp").onclick = async () => { const bio = prompt("About you", u.bio || ""); if (bio === null) return; const city = prompt("Your city", u.city || ""); const handle = prompt("Your @handle (letters, numbers, underscore)", u.handle || ""); await api("me/profile", "PUT", {bio, city: city || "", handle: handle || ""}); await who(); go(); };
     $("#newph").onchange = async e => { const fd = new FormData(); fd.append("photo", e.target.files[0]); const r = await fetch("/api/me/photo", {method: "POST", body: fd}); if (!r.ok) note((await r.json().catch(() => ({}))).error || "Upload failed"); await who(); go(); };
   }
+  paintPresence();
   render("#pfeed", "user=" + id);
 }
 
 // ---- messages
 async function openMsgs(uid) {
   const cs = await api("messages");
-  $("#v-messages").innerHTML = `<div class="row g-2"><div class="col-md-4"><div class="card overflow-hidden">${cs.map(c => `<a class="d-flex gap-2 align-items-center p-2 border-bottom text-decoration-none text-dark" href="#/messages/${c.id}">${av(c.name, 38, c.photo)}<div class="min-w-0"><b>${esc(c.name)}</b>${c.unread ? ` <span class="badge text-bg-danger">${c.unread}</span>` : ""}<div class="small text-muted text-truncate">${esc(c.body)}</div></div></a>`).join("") || '<div class="p-3 small text-muted">No chats yet. Open a profile and tap Message.</div>'}</div></div><div class="col-md-8" id="thread"></div></div>`;
+  $("#v-messages").innerHTML = `<div class="row g-2"><div class="col-md-4"><div class="card overflow-hidden">${cs.map(c => `<a class="d-flex gap-2 align-items-center p-2 border-bottom text-decoration-none text-dark" href="#/messages/${c.id}">${avp(c.name, 38, c.photo, c.id)}<div class="min-w-0"><b>${esc(c.name)}</b>${c.unread ? ` <span class="badge text-bg-danger">${c.unread}</span>` : ""}<div class="small text-muted text-truncate">${esc(c.body)}</div></div></a>`).join("") || '<div class="p-3 small text-muted">No chats yet. Open a profile and tap Message.</div>'}</div></div><div class="col-md-8" id="thread"></div></div>`;
+  paintPresence();
   if (!uid) return;
   const u = await api("users/" + uid);
-  $("#thread").innerHTML = `<div class="card p-3"><div class="d-flex gap-2 align-items-center mb-2">${av(u.name, 36, u.photo)}<b>${esc(u.name)}</b></div><div id="tm"></div><div class="input-group mt-2"><input id="mi" class="form-control rounded-start-pill" placeholder="Write a message…"><button class="btn btn-mcw rounded-end-pill" id="ms"><i class="fa-solid fa-paper-plane"></i></button></div></div>`;
+  $("#thread").innerHTML = `<div class="card p-3"><div class="d-flex gap-2 align-items-center mb-2">${avp(u.name, 36, u.photo, u.id)}<div><b>${esc(u.name)}</b><div>${pst(u.id)}</div></div></div><div id="tm"></div><div class="input-group mt-2"><input id="mi" class="form-control rounded-start-pill" placeholder="Write a message…"><button class="btn btn-mcw rounded-end-pill" id="ms"><i class="fa-solid fa-paper-plane"></i></button></div></div>`;
+  paintPresence();
   const load = async () => { const ms = await api("messages/" + uid), box = $("#tm"); if (!box) return; box.innerHTML = ms.map(m => `<div class="bub ${m.mine ? "me" : ""}">${esc(m.body)}</div>`).join(""); box.scrollTop = box.scrollHeight; };
   $("#ms").onclick = async () => { const v = $("#mi").value.trim(); if (!v) return; await api("messages/" + uid, "POST", {body: v}); $("#mi").value = ""; load(); };
   $("#mi").onkeydown = e => { if (e.key === "Enter") $("#ms").click(); };
-  await load(); who(); poll = setInterval(load, 8000);
+  await load(); who(); poll = setInterval(() => { load(); paintPresence(); }, 8000);
 }
 
 // ---- notifications
@@ -175,18 +178,18 @@ async function alerts() {
 async function churches() {
   let cs = await api("churches?q=" + encodeURIComponent($("#csearch").value));
   if (pos) { cs.forEach(c => c.d = c.lat != null ? km(pos.lat, pos.lng, c.lat, c.lng) : 1e9); cs.sort((a, b) => a.d - b.d); }
-  $("#clist").innerHTML = cs.map(c => `<div class="card p-3 mb-2 d-flex flex-row gap-3 align-items-center"><div class="cicon"><i class="fa-solid fa-church"></i></div>
-    <div class="flex-grow-1"><a href="#/group/${c.id}" class="fw-bold text-decoration-none text-dark">${esc(c.name)}</a>${c.denom ? `<span class="chip ms-2">${esc(c.denom)}</span>` : ""}
+  $("#clist").innerHTML = cs.map(c => `<div class="card p-3 mb-2 d-flex flex-row gap-3 align-items-center">${c.logo ? `<img src="${esc(c.logo)}" alt="" style="width:54px;height:54px;border-radius:16px;object-fit:cover;flex:none">` : '<div class="cicon"><i class="fa-solid fa-church"></i></div>'}
+    <div class="flex-grow-1"><a href="#/group/${c.id}" class="fw-bold text-decoration-none text-dark">${esc(c.name)}</a>${c.verified ? ' <i class="fa-solid fa-circle-check text-primary small" title="Verified"></i>' : ""}${c.denom ? `<span class="chip ms-2">${esc(c.denom)}</span>` : ""}
     <div class="small text-muted"><i class="fa-solid fa-location-dot"></i> ${esc([c.address, c.city].filter(Boolean).join(", "))}${pos && c.d < 1e9 ? ` · <b>${c.d < 10 ? c.d.toFixed(1) : Math.round(c.d)} km away</b>` : ""}</div>
-    <div class="small"><i class="fa-regular fa-clock"></i> ${esc(c.times || "")}</div></div>
+    <div class="small"><i class="fa-regular fa-clock"></i> ${esc(c.tagline || c.times || "")}</div></div>
     <div class="d-grid gap-1"><a class="btn btn-sm btn-light" href="#/group/${c.id}">Details</a><button class="btn btn-sm ${c.joined ? "btn-light" : "btn-mcw"}" data-a="join" data-id="${c.id}">${c.joined ? "Joined" : "Join"}</button></div></div>`).join("") || '<p class="text-muted text-center py-4">No churches found. Add yours below.</p>';
 }
 $("#csearch").oninput = churches;
 $("#near").onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => { pos = {lat: p.coords.latitude, lng: p.coords.longitude}; churches(); }, () => note("Allow location access to sort by distance.")) : note("Location is not supported on this device.");
 $("#loc").onclick = () => navigator.geolocation && navigator.geolocation.getCurrentPosition(p => { ccoord = {lat: p.coords.latitude, lng: p.coords.longitude}; $("#loc").innerHTML = '<i class="fa-solid fa-circle-check text-success me-1"></i> Map pin saved'; }, () => note("Allow location access to drop a pin."));
 $("#cadd").onclick = async () => {
-  await api("churches", "POST", {name: $("#cn").value, city: $("#cc").value, address: $("#ca").value, times: $("#ct").value, phone: $("#cph").value, website: $("#cw").value, about: $("#cab").value, denom: $("#cd").value, ...ccoord});
-  document.querySelectorAll("#v-churches details input, #v-churches details textarea, #v-churches details select").forEach(x => x.value = ""); ccoord = {}; churches();
+  const r = await api("churches", "POST", {name: $("#cn").value, city: $("#cc").value, address: $("#ca").value, times: $("#ct").value, phone: $("#cph").value, website: $("#cw").value, about: $("#cab").value, denom: $("#cd").value, ...ccoord});
+  document.querySelectorAll("#v-churches details input, #v-churches details textarea, #v-churches details select").forEach(x => x.value = ""); ccoord = {}; location.hash = "#/cstudio/" + r.id;
 };
 const churchCard = c => `<div class="card mb-3 overflow-hidden"><div class="chero"><i class="fa-solid fa-church"></i></div><div class="p-3">
   <div class="d-flex flex-wrap gap-2 align-items-start"><div class="flex-grow-1"><h4 class="mb-1 brandfont">${esc(c.name)}</h4>${c.denom ? `<span class="chip">${esc(c.denom)}</span>` : ""}<span class="chip"><i class="fa-solid fa-users"></i> ${c.n} members</span></div>
@@ -202,13 +205,14 @@ const churchCard = c => `<div class="card mb-3 overflow-hidden"><div class="cher
 // ---- friends
 async function friendsPage() {
   const d = await api("friends");
-  const row = (p, btns) => `<div class="card p-3 mb-2 d-flex flex-row gap-3 align-items-center">${av(p.name, 52, p.photo)}<div class="flex-grow-1"><a href="#/profile/${p.id}" class="fw-bold text-decoration-none text-dark">${esc(p.name)}</a><div class="small text-muted">${esc(p.city || "")}</div></div><div class="d-flex gap-1">${btns}</div></div>`;
+  const row = (p, btns) => `<div class="card p-3 mb-2 d-flex flex-row gap-3 align-items-center">${avp(p.name, 52, p.photo, p.id)}<div class="flex-grow-1"><a href="#/profile/${p.id}" class="fw-bold text-decoration-none text-dark">${esc(p.name)}</a><div class="small text-muted">${esc(p.city || "")} ${pst(p.id)}</div></div><div class="d-flex gap-1">${btns}</div></div>`;
   const h = t => `<h6 class="text-muted fw-bold mt-3">${t}</h6>`;
   $("#v-friends").innerHTML =
     (d.incoming.length ? h("FRIEND REQUESTS") + d.incoming.map(p => row(p, `<button class="btn btn-mcw btn-sm" data-a="facc" data-id="${p.id}">Confirm</button><button class="btn btn-light btn-sm" data-a="fdec" data-id="${p.id}">Delete</button>`)).join("") : "") +
     h(`YOUR FRIENDS (${d.friends.length})`) + (d.friends.map(p => row(p, `<a class="btn btn-light btn-sm" href="#/messages/${p.id}"><i class="fa-solid fa-comment-dots"></i></a>`)).join("") || '<p class="text-muted small">No friends yet. Add people below.</p>') +
     (d.outgoing.length ? h("REQUESTS YOU SENT") + d.outgoing.map(p => row(p, `<button class="btn btn-light btn-sm" data-a="fdec" data-id="${p.id}">Cancel</button>`)).join("") : "") +
     h("PEOPLE YOU MAY KNOW") + (d.suggestions.map(p => row(p, `<button class="btn btn-mcw btn-sm" data-a="fadd" data-id="${p.id}"><i class="fa-solid fa-user-plus me-1"></i>Add friend</button>`)).join("") || '<p class="text-muted small">No suggestions right now.</p>');
+  paintPresence();
 }
 
 // ---- groups + invite links
@@ -310,7 +314,7 @@ async function go() {
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "v-" + vv));
   document.querySelectorAll(".ib,#bnav a").forEach(x => x.classList.toggle("on", x.dataset.v === vv));
   curGroup = null; curCommunity = null; $("#ghead").innerHTML = ""; $("#ftabs").classList.remove("d-none"); $("#composer").classList.remove("d-none"); $("#feed").classList.remove("d-none");
-  if (v === "group") { curGroup = await api("churches/" + a); $("#ftabs").classList.add("d-none"); scope = "all"; kindF = ""; $("#ghead").innerHTML = churchCard(curGroup); }
+  if (v === "group") { curGroup = await api("churches/" + a); $("#ftabs").classList.add("d-none"); scope = "all"; kindF = ""; churchOpen(a); }
   if (v === "g") {
     curCommunity = await api("groups/" + a); $("#ftabs").classList.add("d-none"); scope = "all"; kindF = ""; $("#ghead").innerHTML = groupCard(curCommunity);
     if (!curCommunity.joined) $("#composer").classList.add("d-none");
@@ -320,7 +324,7 @@ async function go() {
   else if (v === "profile") profile(a || me.id); else if (v === "churches") churches(); else if (v === "live") a ? liveRoom(a) : liveList();
   else if (v === "friends") friendsPage(); else if (v === "groups") groupsPage(); else if (v === "invite") invitePage(a); else if (v === "war") a ? warRoom(a) : warList();
   else if (v === "post") postPage(a); else if (v === "tag") tagPage(a); else if (v === "u") userByHandle(a);
-  else if (v === "settings") settingsPage(); else if (v === "mod") modPage();
+  else if (v === "settings") settingsPage(); else if (v === "cstudio") studioPage(a); else if (v === "mod") modPage();
 }
 addEventListener("hashchange", () => me.id && go());
 (async () => { await who(); if (me.id) go(); })();
