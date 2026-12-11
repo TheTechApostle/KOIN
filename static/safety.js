@@ -1,9 +1,13 @@
 // ---- KOIN: report, block, mute, settings & privacy, moderation
 const REASONS = [["spam", "Spam or misleading"], ["harassment", "Harassment or bullying"], ["hate", "Hate or abuse toward a group"], ["sexual", "Nudity or sexual content"], ["violence", "Threats or violence"],
   ["selfharm", "Someone may be in danger or hurting themselves"], ["scam", "Scam or fraud"], ["misinfo", "False or harmful information"], ["other", "Something else"]];
-document.body.insertAdjacentHTML("beforeend", '<div class="modal fade" id="reportModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content p-3" id="reportForm"></div></div></div>');
+document.body.insertAdjacentHTML("beforeend", '<div class="modal fade" id="reportModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content p-3" id="reportForm"></div></div></div>');
 let rp = {};
-function safetyInit() { $("#modlink").classList.toggle("d-none", !["mod", "admin"].includes(me.role)); }
+function safetyInit() {
+  const mod = ["mod", "admin"].includes(me.role);
+  $("#modlink").classList.toggle("d-none", !mod); $("#moremod").classList.toggle("d-none", !mod); badge("#bm2", me.msgs);
+  $("#moreUser").innerHTML = `<a href="#/profile/${me.id}" class="d-flex gap-3 align-items-center text-decoration-none text-dark">${av(me.name, 48, me.photo)}<div><div class="fw-bold">${esc(me.name)}</div><div class="small text-muted">@${esc(me.handle || "")} · View profile</div></div></a>`;
+}
 function openReport(kind, id, uid, name) {
   rp = {kind, id, uid: uid || 0, name: name || ""};
   $("#reportForm").innerHTML = `<div class="d-flex mb-2"><h5 class="brandfont mb-0"><i class="fa-regular fa-flag me-2"></i>Report</h5><button class="btn-close ms-auto" data-bs-dismiss="modal"></button></div>

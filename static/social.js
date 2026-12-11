@@ -38,7 +38,7 @@ async function who() {
   me = await api("me"); document.body.classList.toggle("authed", !!me.id);
   if (!me.id) return;
   $("#umenu").innerHTML = av(me.name, 34, me.photo); $("#myprof").href = "#/profile/" + me.id; $("#cav").innerHTML = av(me.name, 42, me.photo);
-  badge("#bm", me.msgs); badge("#ba", me.alerts); badge("#bf", me.reqs); if (window.safetyInit) safetyInit();
+  badge("#bm", me.msgs); badge("#ba", me.alerts); badge("#bf", me.reqs); badge("#bf2", me.reqs); badge("#ba2", me.alerts); if (window.safetyInit) safetyInit();
   $("#left").innerHTML = `<div class="lcover"></div><div class="p-3 pt-0"><a href="#/profile/${me.id}" class="d-block text-center text-decoration-none text-dark mb-2"><div class="pav d-inline-block rounded-circle">${av(me.name, 76, me.photo)}</div><div class="fw-bold mt-1">${esc(me.name)}</div></a>
     <div class="lmenu"><a href="#/feed"><i class="fa-solid fa-house"></i> Home</a><a href="#/profile/${me.id}"><i class="fa-regular fa-user"></i> My profile</a><a href="#/friends"><i class="fa-solid fa-user-group"></i> Friends</a><a href="#/groups"><i class="fa-solid fa-users"></i> Groups</a><a href="#/bible"><i class="fa-solid fa-book-bible"></i> Bible</a><a href="#/churches"><i class="fa-solid fa-church"></i> Churches</a><a href="#/live"><i class="fa-solid fa-video"></i> Live fellowship</a><a href="#/war"><i class="fa-solid fa-shield-halved"></i> War room</a><a href="#/messages"><i class="fa-solid fa-comment-dots"></i> Messages</a><a href="#/settings"><i class="fa-solid fa-gear"></i> Settings &amp; privacy</a></div></div>`;
   if (window.trendLoad) trendLoad();
@@ -93,7 +93,7 @@ $("#ppost").onclick = async () => {
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-a]"); if (!t) return;
   const {a, id, pid} = t.dataset; if (t.tagName === "A") e.preventDefault();
-  if (a === "share") { if (navigator.clipboard) navigator.clipboard.writeText(t.dataset.txt + "\n— shared from KOIN"); return note("Copied. Paste it anywhere to share."); }
+  if (a === "share") { const tx = t.dataset.txt + "\n— shared from KOIN"; if (navigator.share) { navigator.share({text: tx, url: location.origin}).catch(() => {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(tx); return note("Copied. Paste it anywhere to share."); }
   if (a === "gcopy") { const l = t.dataset.link; if (navigator.share) navigator.share({title: t.dataset.name, text: "Join us on KOIN", url: l}).catch(() => {}); else { if (navigator.clipboard) navigator.clipboard.writeText(l); note("Link copied. Paste it to share."); } return; }
   if (a === "reply") { const b = $("#rb" + id); b.classList.toggle("d-none"); if (!b.classList.contains("d-none")) $("#r" + id).focus(); return; }
   if (a === "toggle") { openSet.has(id) ? openSet.delete(id) : openSet.add(id); return go(); }
@@ -220,7 +220,7 @@ const groupCard = g => `<div class="card mb-3 overflow-hidden"><div class="gcove
   <p class="mt-3 mb-2">${esc(g.about || "")}</p>
   ${g.locked ? '<div class="alert alert-light mb-0"><i class="fa-solid fa-lock me-1"></i> This group is private. Ask a member for the invite link to join.</div>'
     : `<div class="d-flex mb-3 ps-2">${g.members.map(m => `<a href="#/profile/${m.id}" class="cmem" title="${esc(m.name)}">${av(m.name, 34, m.photo)}</a>`).join("")}</div>`}
-  ${g.token ? `<div class="input-group input-group-sm"><input class="form-control" readonly value="${esc(inviteLink(g))}"><button class="btn btn-mcw" data-a="gcopy" data-link="${esc(inviteLink(g))}" data-name="${esc(g.name)}"><i class="fa-solid fa-link me-1"></i> Share invite link</button></div>${g.role === "admin" ? '<a href="#" class="small text-muted" data-a="greset" data-id="' + g.id + '">Reset invite link</a>' : ""}` : ""}
+  ${g.token ? `<div class="input-group input-group-sm"><input class="form-control" readonly value="${esc(inviteLink(g))}"><button class="btn btn-mcw" data-a="gcopy" data-link="${esc(inviteLink(g))}" data-name="${esc(g.name)}"><i class="fa-solid fa-link me-1"></i> Share invite link</button><a class="btn btn-success" target="_blank" rel="noopener" title="Share on WhatsApp" href="https://wa.me/?text=${encodeURIComponent("Join " + g.name + " on KOIN: " + inviteLink(g))}"><i class="fa-brands fa-whatsapp"></i></a></div>${g.role === "admin" ? '<a href="#" class="small text-muted" data-a="greset" data-id="' + g.id + '">Reset invite link</a>' : ""}` : ""}
 </div></div>`;
 async function groupsPage() {
   const gs = await api("groups?q=" + encodeURIComponent($("#gsearch").value));
@@ -308,7 +308,7 @@ async function go() {
   if (!location.hash.startsWith("#/war")) $("#v-war").innerHTML = "";
   const [v, a] = (location.hash.slice(2) || "feed").split("/"), vv = v === "group" || v === "g" ? "feed" : v === "tag" ? "post" : v === "u" ? "profile" : v;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "v-" + vv));
-  document.querySelectorAll(".ib").forEach(x => x.classList.toggle("on", x.dataset.v === vv));
+  document.querySelectorAll(".ib,#bnav a").forEach(x => x.classList.toggle("on", x.dataset.v === vv));
   curGroup = null; curCommunity = null; $("#ghead").innerHTML = ""; $("#ftabs").classList.remove("d-none"); $("#composer").classList.remove("d-none"); $("#feed").classList.remove("d-none");
   if (v === "group") { curGroup = await api("churches/" + a); $("#ftabs").classList.add("d-none"); scope = "all"; kindF = ""; $("#ghead").innerHTML = churchCard(curGroup); }
   if (v === "g") {

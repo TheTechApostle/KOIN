@@ -84,3 +84,14 @@ Optional soft music: put a royalty-free bed.mp3 in static/music.
 - **Your data**: download everything you posted (JSON) and delete your account and content from Settings & privacy.
 - **Legal pages** at /legal/guidelines, /legal/terms, /legal/privacy are starter TEMPLATES. Fill in the [brackets] in legal.py and have a lawyer review them. Registration now requires accepting them (the time is recorded).
 - Not built yet: email verification and password reset, appeals, removing a person from a live room, reporting live-chat messages, automatic image/video scanning.
+
+## v11: mobile polish
+- The word KOIN is now a bold wordmark on the login/registration page (and bold in the "koinonia" line).
+- Phones (under 768px): a bottom navigation bar (Home, Friends, Live, Alerts, More) with badges; the More sheet holds Groups, War room, Bible, Churches, Messages, Settings, Moderation, Install and Log out. The top bar keeps the logo, search, messages and your avatar.
+- Dropdown menus open as bottom sheets on phones, with a dimmed background and large tap targets. On larger screens they use fixed positioning so they are never clipped.
+- Search opens as a full-width row on phones. The @ and # suggestion box now stays on screen above the keyboard.
+- Inputs use 16px text so iPhones do not zoom in. Notices appear as a floating toast. Safe-area spacing for notches. The bottom bar hides while the keyboard is open.
+- The verse of the week moves to the top of the feed on phones. Lamp maker opens full screen on phones.
+- Installable app (PWA): manifest, icons and a service worker (works on localhost or HTTPS). Android shows an Install tile; iPhone shows how to Add to Home Screen. The app shell opens offline; data is never cached.
+- Native share sheet for posts and invite links, plus a WhatsApp button for group invites.
+- Not included: push notifications (they need a server key and HTTPS).

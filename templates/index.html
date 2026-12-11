@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24115c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KOIN">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/static/icons/icon-180.png">
 <title>KOIN</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -14,9 +17,9 @@
   <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
   <div class="land">
     <div class="hero">
-      <span class="mark"><i class="fa-solid fa-cross"></i></span>
+      <div class="d-flex align-items-center gap-3"><span class="mark"><i class="fa-solid fa-cross"></i></span><span class="wordmark">KOIN</span></div>
       <h1>Walk together<br>in <em>faith</em>.</h1>
-      <p class="small opacity-75 mb-1">KOIN comes from <i>koinonia</i>, the Greek word for fellowship.</p>
+      <p class="small opacity-75 mb-1"><b>KOIN</b> comes from <i>koinonia</i>, the Greek word for fellowship.</p>
       <p class="lead opacity-75">One home for believers everywhere. Share what’s on your heart, stand in prayer for each other, and find a church near you.</p>
       <div class="feat"><i class="fa-solid fa-hands-praying"></i><div><b>Prayer wall</b><div class="small opacity-75">Post a need and let believers stand with you.</div></div></div>
       <div class="feat"><i class="fa-solid fa-church"></i><div><b>Churches on the map</b><div class="small opacity-75">Find, join and get directions to churches around you.</div></div></div>
@@ -48,21 +51,22 @@
 </div>
 
 <div id="app">
-<nav class="topbar sticky-top"><div class="container-xl d-flex gap-2 align-items-center py-2">
+<nav class="topbar sticky-top"><div class="container-xl d-flex flex-wrap gap-2 align-items-center py-2">
   <a class="brand" href="#/feed"><span class="mark"><i class="fa-solid fa-cross"></i></span><span class="d-none d-md-inline">KOIN</span></a>
-  <div class="position-relative flex-grow-1 d-none d-sm-block" style="max-width:280px"><i class="fa-solid fa-magnifying-glass sicon"></i><input id="q" class="form-control form-control-sm search" placeholder="Search people or #topics" autocomplete="off"><div id="qres" class="list-group position-absolute w-100 d-none" style="z-index:30"></div></div>
+  <div class="position-relative flex-grow-1 qwrap"><i class="fa-solid fa-magnifying-glass sicon"></i><input id="q" class="form-control form-control-sm search" placeholder="Search people or #topics" autocomplete="off"><div id="qres" class="list-group position-absolute w-100 d-none" style="z-index:30"></div></div>
   <div class="d-flex gap-1 ms-auto align-items-center">
-    <a class="ib" data-v="feed" href="#/feed" title="Home"><i class="fa-solid fa-house"></i></a>
-    <a class="ib" data-v="friends" href="#/friends" title="Friends"><i class="fa-solid fa-user-group"></i><span class="bdg d-none" id="bf"></span></a>
-    <a class="ib" data-v="groups" href="#/groups" title="Groups"><i class="fa-solid fa-users"></i></a>
-    <a class="ib" data-v="live" href="#/live" title="Live"><i class="fa-solid fa-video"></i></a>
-    <a class="ib" data-v="war" href="#/war" title="War room"><i class="fa-solid fa-shield-halved"></i></a>
+    <button type="button" class="ib d-sm-none" id="qbtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <a class="ib d-none d-md-flex" data-v="feed" href="#/feed" title="Home"><i class="fa-solid fa-house"></i></a>
+    <a class="ib d-none d-md-flex" data-v="friends" href="#/friends" title="Friends"><i class="fa-solid fa-user-group"></i><span class="bdg d-none" id="bf"></span></a>
+    <a class="ib d-none d-md-flex" data-v="groups" href="#/groups" title="Groups"><i class="fa-solid fa-users"></i></a>
+    <a class="ib d-none d-md-flex" data-v="live" href="#/live" title="Live"><i class="fa-solid fa-video"></i></a>
+    <a class="ib d-none d-md-flex" data-v="war" href="#/war" title="War room"><i class="fa-solid fa-shield-halved"></i></a>
     <a class="ib d-none d-md-flex" data-v="bible" href="#/bible" title="Bible"><i class="fa-solid fa-book-bible"></i></a>
     <a class="ib d-none d-md-flex" data-v="churches" href="#/churches" title="Churches"><i class="fa-solid fa-church"></i></a>
     <a class="ib" data-v="messages" href="#/messages" title="Messages"><i class="fa-solid fa-comment-dots"></i><span class="bdg d-none" id="bm"></span></a>
-    <a class="ib" data-v="alerts" href="#/alerts" title="Notifications"><i class="fa-solid fa-bell"></i><span class="bdg d-none" id="ba"></span></a>
+    <a class="ib d-none d-md-flex" data-v="alerts" href="#/alerts" title="Notifications"><i class="fa-solid fa-bell"></i><span class="bdg d-none" id="ba"></span></a>
     <div class="dropdown"><button class="avbtn" data-bs-toggle="dropdown" id="umenu"></button>
-      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" id="myprof" href="#/profile"><i class="fa-regular fa-user me-2"></i>My profile</a></li><li><a class="dropdown-item" href="#/settings"><i class="fa-solid fa-gear me-2"></i>Settings &amp; privacy</a></li><li id="modlink" class="d-none"><a class="dropdown-item" href="#/mod"><i class="fa-solid fa-user-shield me-2"></i>Moderation</a></li><li class="d-md-none"><a class="dropdown-item" href="#/bible"><i class="fa-solid fa-book-bible me-2"></i>Bible</a></li><li class="d-md-none"><a class="dropdown-item" href="#/churches"><i class="fa-solid fa-church me-2"></i>Churches</a></li><li><button class="dropdown-item" data-a="logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button></li></ul></div>
+      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" id="myprof" href="#/profile"><i class="fa-regular fa-user me-2"></i>My profile</a></li><li><a class="dropdown-item" href="#/settings"><i class="fa-solid fa-gear me-2"></i>Settings &amp; privacy</a></li><li id="modlink" class="d-none"><a class="dropdown-item" href="#/mod"><i class="fa-solid fa-user-shield me-2"></i>Moderation</a></li><li><button class="dropdown-item" data-a="logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button></li></ul></div>
   </div>
 </div></nav>
 <div class="container-xl py-3"><div class="row g-3">
@@ -136,12 +140,35 @@
       <div id="glist"></div></div>
     <div class="view d-none" id="v-profile"></div>
   </div>
-  <div class="col-lg-3">
+  <div class="col-lg-3 rightcol">
     <div class="wk mb-3"><small class="opacity-75 fw-semibold">VERSE OF THE WEEK</small><div class="verse" id="wtxt"></div><small id="wref"></small><div><button class="btn btn-sm btn-light mt-2" id="wplay"><i class="fa-solid fa-volume-high me-1"></i> Listen</button></div></div>
     <div class="card p-3"><b>People you may know</b><div id="ppl"></div></div>
     <div class="card p-3 mt-3"><b><i class="fa-solid fa-hashtag me-1 text-primary"></i>Trending topics</b><div id="trend" class="mt-2"></div></div>
   </div>
 </div></div>
+<nav id="bnav" class="bnav d-md-none" aria-label="Main">
+  <a href="#/feed" data-v="feed"><i class="fa-solid fa-house"></i><span>Home</span></a>
+  <a href="#/friends" data-v="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span><b class="bdg d-none" id="bf2"></b></a>
+  <a href="#/live" data-v="live"><i class="fa-solid fa-video"></i><span>Live</span></a>
+  <a href="#/alerts" data-v="alerts"><i class="fa-solid fa-bell"></i><span>Alerts</span><b class="bdg d-none" id="ba2"></b></a>
+  <button type="button" data-bs-toggle="offcanvas" data-bs-target="#moreSheet" aria-label="More"><i class="fa-solid fa-bars"></i><span>More</span></button>
+</nav>
+<div class="offcanvas offcanvas-bottom" tabindex="-1" id="moreSheet" aria-label="More" style="height:auto;max-height:82vh;border-radius:22px 22px 0 0">
+  <div class="offcanvas-body" style="padding-bottom:calc(18px + env(safe-area-inset-bottom))">
+    <div class="sheet-handle"></div><div id="moreUser" class="mb-3"></div>
+    <div class="tiles">
+      <a class="tile" href="#/groups"><i class="fa-solid fa-users"></i>Groups</a>
+      <a class="tile" href="#/war"><i class="fa-solid fa-shield-halved"></i>War room</a>
+      <a class="tile" href="#/bible"><i class="fa-solid fa-book-bible"></i>Bible</a>
+      <a class="tile" href="#/churches"><i class="fa-solid fa-church"></i>Churches</a>
+      <a class="tile" href="#/messages"><i class="fa-solid fa-comment-dots"></i>Messages<b class="bdg d-none" id="bm2"></b></a>
+      <a class="tile" href="#/settings"><i class="fa-solid fa-gear"></i>Settings</a>
+      <a class="tile d-none" id="moremod" href="#/mod"><i class="fa-solid fa-user-shield"></i>Moderation</a>
+      <button class="tile d-none" id="tileinstall" type="button"><i class="fa-solid fa-mobile-screen"></i>Install app</button>
+      <button class="tile" type="button" data-a="logout"><i class="fa-solid fa-right-from-bracket"></i>Log out</button>
+    </div>
+  </div>
+</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
@@ -150,5 +177,6 @@
 <script src="{{ url_for('static', filename='lamps.js') }}"></script>
 <script src="{{ url_for('static', filename='tags.js') }}"></script>
 <script src="{{ url_for('static', filename='safety.js') }}"></script>
+<script src="{{ url_for('static', filename='mobile.js') }}"></script>
 </body>
 </html>

@@ -166,7 +166,7 @@ $("#vdel").onclick = async () => {
 addEventListener("keydown", e => { if ($("#lampView").classList.contains("d-none")) return; if (e.key === "Escape") closeLamps(); if (e.key === "ArrowRight") nextLamp(); if (e.key === "ArrowLeft") prevLamp(); });
 
 // ---- Lamps: the maker
-document.body.insertAdjacentHTML("beforeend", `<div class="modal fade" id="lampModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content p-3" id="lampForm"></div></div></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div class="modal fade" id="lampModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down"><div class="modal-content p-3" id="lampForm"></div></div></div>`);
 let ld = {kind: "text", file: null, bg: "auto", vis: "friends", body: ""};
 function lampMaker() { ld = {kind: "text", file: null, bg: "auto", vis: "friends", body: ""}; lampForm(); bootstrap.Modal.getOrCreateInstance($("#lampModal")).show(); }
 function lampForm() {

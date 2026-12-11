@@ -1,6 +1,6 @@
 import json, os, re, sqlite3, datetime, unicodedata, uuid
 import social, voice, live, community, warroom, lamps, media, tags, safety
-from flask import Flask, g, jsonify, request, session, render_template
+from flask import Flask, g, jsonify, request, session, render_template, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -89,6 +89,14 @@ def init():
 def me(): return session.get("uid")
 def now(): return datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M")
 def err(m, code=400): return jsonify(error=m), code
+
+@app.get("/sw.js")
+def service_worker():
+    r = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript"); r.headers["Cache-Control"] = "no-cache"; return r
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return send_from_directory(app.static_folder, "manifest.webmanifest", mimetype="application/manifest+json")
 
 @app.get("/")
 def index(): return render_template("index.html")

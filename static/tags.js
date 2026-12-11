@@ -23,9 +23,10 @@ document.addEventListener("input", e => {
     if (trig === "#" && q && !/^\d+$/.test(q) && !items.some(i => i.v === q.toLowerCase())) items.unshift({v: q.toLowerCase(), html: `<i class="fa-solid fa-hashtag text-primary me-2"></i><b>${esc(q.toLowerCase())}</b><small class="text-muted ms-2">new topic</small>`});
     if (!items.length) return sgClose();
     sg = {el, items, i: 0, trig, tokenLen: trig.length + q.length};
-    const r = el.getBoundingClientRect(), box = $("#sugg");
-    box.style.left = r.left + "px"; box.style.top = r.bottom + 4 + "px"; box.style.width = Math.max(240, r.width) + "px";
-    paintSg(); box.classList.remove("d-none");
+    const r = el.getBoundingClientRect(), box = $("#sugg"), vv = window.visualViewport, vw = innerWidth, w = Math.min(Math.max(240, r.width), vw - 16);
+    paintSg(); box.classList.remove("d-none"); box.style.width = w + "px"; box.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + "px";
+    const h2 = box.offsetHeight, limit = vv ? vv.offsetTop + vv.height : innerHeight;
+    box.style.top = (r.bottom + 4 + h2 > limit - 8 ? Math.max(8, r.top - h2 - 4) : r.bottom + 4) + "px";
   }, 150);
 });
 function sgPick(i) {
