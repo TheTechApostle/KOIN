@@ -28,7 +28,7 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink
 .bdg{position:absolute;top:0;right:2px;background:#ef4444;color:#fff;font:700 11px Inter;border-radius:99px;padding:1px 6px}
 .sicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;font-size:13px;z-index:2}.search{padding-left:34px;border-radius:12px}
 .avbtn{border:2px solid rgba(255,255,255,.7);background:none;border-radius:50%;padding:0;width:38px;height:38px;overflow:hidden}
-.card{border:0;border-radius:20px;box-shadow:0 6px 24px rgba(40,20,90,.07);animation:up .35s both}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.card{border:0;border-radius:20px;box-shadow:0 6px 24px rgba(40,20,90,.07);animation:up .35s backwards}@keyframes up{from{opacity:0;transform:translateY(10px)}}
 .composer{border:0;background:#f4f1fb;border-radius:14px;resize:none}
 .btn-mcw{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:12px}.btn-mcw:hover{color:#fff;filter:brightness(1.1)}
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:600;flex:none;object-fit:cover}
@@ -137,3 +137,15 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}img,video,iframe{max-w
   .wk{padding:14px}.wk .verse{font-size:16px}#v-feed>.wk{margin-bottom:12px}
 }
 @media(max-width:991.98px){.rightcol{display:none}}
+
+/* dropdowns always sit above the cards that follow them */
+.card:has(.dropdown-menu.show),.card:has(.dropdown.show){position:relative;z-index:20}
+#composer{position:relative}.dropdown-menu{z-index:1060}
+/* KOIN wordmark: spread, blended and bold */
+.wordmark{font:900 clamp(40px,9vw,64px)/1 Cinzel,"Playfair Display",Georgia,serif;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;
+  background:linear-gradient(100deg,#ffe9a8 0%,#f2b84b 28%,#ff7eb3 56%,#b79bff 82%,#ffe9a8 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 6px 22px rgba(242,184,75,.35));animation:wmshine 7s ease-in-out infinite alternate}
+@keyframes wmshine{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.wordmark{animation:none}}
+.brand{font-family:Cinzel,"Playfair Display",Georgia,serif;font-weight:800;letter-spacing:.14em}
