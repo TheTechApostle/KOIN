@@ -111,3 +111,7 @@ Optional soft music: put a royalty-free bed.mp3 in static/music.
 - Who sees it: friends, people you follow or who follow you, and people you have messaged. Never strangers or blocked people.
 - Settings & privacy has a "Show when I'm online" switch. If you turn it off, others cannot see your status and you cannot see theirs.
 - How it works: any activity updates "last seen" (at most every 30 seconds), and an open tab sends a quiet heartbeat every minute. Logging out shows "active a few minutes ago".
+
+## v14: verse marquee and top-bar brand
+- The verse of the week is now one slim scrolling strip under the top bar on the Home page (tap or hover to pause, speaker button to listen). It no longer appears as a big card in the side column or the feed.
+- The KOIN name is shown at the top of every screen, including phones, like other social apps.

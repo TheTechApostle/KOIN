@@ -52,7 +52,7 @@
 
 <div id="app">
 <nav class="topbar sticky-top"><div class="container-xl d-flex flex-wrap gap-2 align-items-center py-2">
-  <a class="brand" href="#/feed"><span class="mark"><i class="fa-solid fa-cross"></i></span><span class="d-none d-md-inline">KOIN</span></a>
+  <a class="brand" href="#/feed" aria-label="KOIN home"><span class="mark"><i class="fa-solid fa-cross"></i></span><span class="wm">KOIN</span></a>
   <div class="position-relative flex-grow-1 qwrap"><i class="fa-solid fa-magnifying-glass sicon"></i><input id="q" class="form-control form-control-sm search" placeholder="Search people or #topics" autocomplete="off"><div id="qres" class="list-group position-absolute w-100 d-none" style="z-index:30"></div></div>
   <div class="d-flex gap-1 ms-auto align-items-center">
     <button type="button" class="ib d-sm-none" id="qbtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -69,6 +69,11 @@
       <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" id="myprof" href="#/profile"><i class="fa-regular fa-user me-2"></i>My profile</a></li><li><a class="dropdown-item" href="#/settings"><i class="fa-solid fa-gear me-2"></i>Settings &amp; privacy</a></li><li id="modlink" class="d-none"><a class="dropdown-item" href="#/mod"><i class="fa-solid fa-user-shield me-2"></i>Moderation</a></li><li><button class="dropdown-item" data-a="logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button></li></ul></div>
   </div>
 </div></nav>
+<div class="vticker d-none" id="vticker" role="region" aria-label="Verse of the week">
+  <button type="button" class="vtbtn" id="wplay" aria-label="Listen to the verse of the week"><i class="fa-solid fa-volume-high"></i></button>
+  <span class="vtlabel"><i class="fa-solid fa-book-bible me-1"></i>Verse of the week</span>
+  <div class="vtview" title="Tap to pause"><div class="vttrack" id="vttrack"><span class="vtgroup" id="vtgroup"><span id="wtxt"></span><span class="vtref" id="wref"></span></span></div></div>
+</div>
 <div class="container-xl py-3"><div class="row g-3">
   <div class="col-lg-3 d-none d-lg-block"><div id="left" class="card sticky-lg"></div></div>
   <div class="col-lg-6">
@@ -142,7 +147,6 @@
     <div class="view d-none" id="v-profile"></div>
   </div>
   <div class="col-lg-3 rightcol">
-    <div class="wk mb-3"><small class="opacity-75 fw-semibold">VERSE OF THE WEEK</small><div class="verse" id="wtxt"></div><small id="wref"></small><div><button class="btn btn-sm btn-light mt-2" id="wplay"><i class="fa-solid fa-volume-high me-1"></i> Listen</button></div></div>
     <div class="card p-3"><b>People you may know</b><div id="ppl"></div></div>
     <div class="card p-3 mt-3"><b><i class="fa-solid fa-hashtag me-1 text-primary"></i>Trending topics</b><div id="trend" class="mt-2"></div></div>
     <div class="card p-3 mt-3"><b><i class="fa-solid fa-circle text-success me-1" style="font-size:9px"></i>Online now</b><div id="onl"><div class="small text-muted mt-2">Checking…</div></div></div>
@@ -182,5 +186,6 @@
 <script src="{{ url_for('static', filename='mobile.js') }}"></script>
 <script src="{{ url_for('static', filename='church.js') }}"></script>
 <script src="{{ url_for('static', filename='presence.js') }}"></script>
+<script src="{{ url_for('static', filename='ticker.js') }}"></script>
 </body>
 </html>

@@ -25,6 +25,7 @@ function speak(text, lang, stat, o = {}) {
   const w = await api("week");
   $("#wtxt").textContent = "“" + w.text + "”"; $("#wref").textContent = w.ref + " · KJV";
   $("#wplay").onclick = () => { speechSynthesis.cancel(); speak(w.ref + ". " + w.text, "en-US", $("#wref")); };
+  if (window.verseLayout) verseLayout();
 })();
 
 // ---- Bible reader

@@ -171,3 +171,19 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}img,video,iframe{max-w
 .avw{position:relative;display:inline-block;line-height:0;flex:none}
 .odot{position:absolute;right:0;bottom:0;width:30%;min-width:10px;max-width:18px;aspect-ratio:1;border-radius:50%;background:#22c55e;border:2px solid #fff;box-sizing:border-box}
 .pstat{color:#6b6480}.pstat .on{color:#16a34a;font-weight:600}
+
+/* ---------- KOIN wordmark in the top bar + verse marquee */
+.brand .wm{font:900 24px/1 Cinzel,"Playfair Display",Georgia,serif;letter-spacing:.2em;margin-right:-.2em;background:linear-gradient(100deg,#ffe9a8,#f2b84b 45%,#ff7eb3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+@media(min-width:768px){.brand .wm{font-size:28px}}
+.vticker{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;overflow:hidden;background:linear-gradient(90deg,#2d1670,#5b2fb8 60%,#7c3aed);color:#fff}.vticker.d-none{display:none}
+.vtbtn{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.vtlabel{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.vtview{flex:1;min-width:0;overflow:hidden;cursor:pointer;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.vttrack{display:inline-flex;white-space:nowrap;will-change:transform;animation:vtmove var(--vtdur,30s) linear infinite}
+.vtview:hover .vttrack,.vttrack.paused{animation-play-state:paused}
+.vtgroup{display:inline-flex;align-items:center;gap:10px;font:italic 15px Georgia,serif}
+.vtgroup::after{content:"\2022";margin:0 34px;color:rgba(255,255,255,.45);font-style:normal}
+.vtref{font:700 12px Inter,system-ui,sans-serif;color:var(--gold);font-style:normal;letter-spacing:.04em}
+@keyframes vtmove{to{transform:translateX(-50%)}}
+@media(max-width:575.98px){.vtlabel{display:none}}
+@media(prefers-reduced-motion:reduce){.vttrack{animation:none}.vtview{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}

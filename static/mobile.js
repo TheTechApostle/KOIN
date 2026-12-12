@@ -14,10 +14,6 @@ addEventListener("hashchange", () => $(".topbar").classList.remove("qopen"));
 // More sheet: close it when something inside is tapped
 $("#moreSheet").addEventListener("click", e => { if (e.target.closest("a.tile, button.tile")) { const o = bootstrap.Offcanvas.getInstance($("#moreSheet")); if (o) o.hide(); } });
 
-// keep the verse of the week at the top of the feed on phones, and in the side column on large screens
-const wk = $(".wk"), wkHome = wk.parentElement, wkNext = wk.nextElementSibling, wkMq = matchMedia("(max-width: 991.98px)");
-const placeWk = () => wkMq.matches ? $("#v-feed").prepend(wk) : wkHome.insertBefore(wk, wkNext);
-wkMq.addEventListener("change", placeWk); placeWk();
 
 // hide the bottom bar while the on-screen keyboard is open
 if (window.visualViewport) visualViewport.addEventListener("resize", () => document.body.classList.toggle("kb", visualViewport.height < innerHeight * 0.78));

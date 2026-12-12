@@ -313,6 +313,7 @@ async function go() {
   const [v, a] = (location.hash.slice(2) || "feed").split("/"), vv = v === "group" || v === "g" ? "feed" : v === "tag" ? "post" : v === "u" ? "profile" : v;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "v-" + vv));
   document.querySelectorAll(".ib,#bnav a").forEach(x => x.classList.toggle("on", x.dataset.v === vv));
+  { const t = $("#vticker"); if (t) { t.classList.toggle("d-none", v !== "feed"); if (v === "feed" && window.verseLayout) verseLayout(); } }
   curGroup = null; curCommunity = null; $("#ghead").innerHTML = ""; $("#ftabs").classList.remove("d-none"); $("#composer").classList.remove("d-none"); $("#feed").classList.remove("d-none");
   if (v === "group") { curGroup = await api("churches/" + a); $("#ftabs").classList.add("d-none"); scope = "all"; kindF = ""; churchOpen(a); }
   if (v === "g") {
