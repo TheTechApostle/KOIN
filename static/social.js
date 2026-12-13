@@ -169,8 +169,21 @@ async function openMsgs(uid) {
 
 // ---- notifications
 async function alerts() {
-  const ns = await api("notifs");
-  $("#v-alerts").innerHTML = `<div class="card overflow-hidden">${ns.map(n => `<a class="d-flex gap-3 align-items-center p-3 border-bottom text-decoration-none text-dark ${n.seen ? "" : "bg-light fw-semibold"}" href="${esc(n.link)}"><span class="cicon" style="width:38px;height:38px;font-size:15px"><i class="fa-solid fa-bell"></i></span><span class="flex-grow-1">${esc(n.text)}</span><small class="text-muted">${ago(n.created)}</small></a>`).join("") || '<div class="p-4 text-muted text-center">No notifications yet.</div>'}</div>`;
+  const [ns, mi] = await Promise.all([api("notifs"), api("meet-invites")]);
+  const invitations = (mi.invitations || []).map(x => `<div class="p-3 border-bottom"><div class="fw-semibold">${esc(x.host)} invited you to a KOIN meeting</div><div class="brandfont mt-1">${esc(x.title)}</div><div class="small text-muted mb-2">${esc(x.about || "A fellowship gathering")}</div><div class="d-flex gap-2"><button class="btn btn-mcw btn-sm" data-meet-action="yes" data-id="${x.id}">Yes, I'd like to join</button><button class="btn btn-light btn-sm" data-meet-action="no" data-id="${x.id}">No, thank you</button></div><div class="small text-muted mt-2">Your YES sends a request to the host. It does not automatically join you.</div></div>`).join("");
+  const requests = (mi.requests || []).map(x => `<div class="p-3 border-bottom"><div><b>${esc(x.person)}</b> would like to join your meeting</div><div class="brandfont mt-1">${esc(x.title)}</div><button class="btn btn-mcw btn-sm mt-2" data-meet-approve="${x.id}">Approve request</button></div>`).join("");
+  $("#v-alerts").innerHTML = `${invitations || requests ? `<div class="card mb-3"><div class="p-3 fw-bold"><i class="fa-solid fa-video me-2"></i>Meeting invitations & requests</div>${invitations}${requests}</div>` : ""}
+    <div class="card overflow-hidden">${ns.map(n => `<a class="d-flex gap-3 align-items-center p-3 border-bottom text-decoration-none text-dark ${n.seen ? "" : "bg-light fw-semibold"}" href="${esc(n.link)}"><span class="cicon" style="width:38px;height:38px;font-size:15px"><i class="fa-solid fa-bell"></i></span><span class="flex-grow-1">${esc(n.text)}</span><small class="text-muted">${ago(n.created)}</small></a>`).join("") || '<div class="p-4 text-muted text-center">No notifications yet.</div>'}</div>`;
+  $("#v-alerts").onclick = async e => {
+    const action = e.target.closest("[data-meet-action]");
+    const approve = e.target.closest("[data-meet-approve]");
+    try {
+      if (action) await api(`meet-invites/${action.dataset.id}/respond`, "POST", {action: action.dataset.meetAction});
+      else if (approve) await api(`meet-invites/${approve.dataset.meetApprove}/approve`, "POST");
+      else return;
+      await alerts();
+    } catch (err) { note(err.message || "Could not update meeting request."); }
+  };
   await api("notifs/seen", "POST"); who();
 }
 
@@ -272,10 +285,8 @@ async function liveList() {
 async function liveRoom(id) {
   const r = await api("rooms/" + id); if (r.kind === "war") { location.hash = "#/war/" + id; return; }
   const host = r.host_id === me.id, k = LK[r.kind], cast = r.mode === "broadcast", emb = embedUrl(r.stream);
-  const viewerOnly = cast && !host && !emb, tb = viewerOnly ? `&config.toolbarButtons=${encodeURIComponent('["fullscreen","tileview"]')}` : "";
-  const src = emb || `https://${r.jitsi}/${r.slug}#config.prejoinPageEnabled=false&config.startWithAudioMuted=${host ? "false" : "true"}&config.startWithVideoMuted=${cast && host ? "false" : "true"}&userInfo.displayName=${encodeURIComponent(JSON.stringify(me.name))}${tb}`;
   const stage = r.status === "live"
-    ? `<div class="ratio ratio-16x9 rounded-4 overflow-hidden bg-dark"><iframe src="${esc(src)}" allow="camera; microphone; fullscreen; display-capture; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Live"></iframe></div>`
+    ? (emb ? `<div class="ratio ratio-16x9 rounded-4 overflow-hidden bg-dark"><iframe src="${esc(emb)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="External broadcast"></iframe></div>` : `<div id="koinMeetStage"></div>`)
     : `<div class="ratio ratio-16x9 rounded-4 bg-dark text-white"><div class="d-flex flex-column align-items-center justify-content-center text-center p-3"><i class="fa-solid ${r.status === "ended" ? "fa-circle-check" : "fa-hourglass-half"} fa-2x mb-2"></i><b>${r.status === "ended" ? "This gathering has ended" : "Starts " + esc(when(r.starts))}</b></div></div>`;
   const m = MODE[r.mode || "conference"];
   $("#v-live").innerHTML = `<a href="#/live" class="small text-decoration-none d-inline-block mb-2"><i class="fa-solid fa-chevron-left"></i> All live</a><div class="row g-3"><div class="col-lg-8"><div class="card p-3">
@@ -283,11 +294,12 @@ async function liveRoom(id) {
     ${host && r.status === "scheduled" ? `<button class="btn btn-mcw btn-sm" data-a="rstart" data-id="${r.id}">Go live</button>` : ""}${host && r.status === "live" ? `<button class="btn btn-danger btn-sm" data-a="rend" data-id="${r.id}">End</button>` : ""}
     <button class="btn btn-light btn-sm" data-a="gcopy" data-link="${esc(location.origin + "/#/live/" + r.id)}" data-name="${esc(r.title)}"><i class="fa-solid fa-share-nodes me-1"></i>Share</button></div>
     ${stage}${r.about ? `<p class="mt-2 mb-1">${esc(r.about)}</p>` : ""}
-    ${r.status === "live" ? `<a class="btn btn-light btn-sm mt-2" target="_blank" rel="noopener" href="${esc(src)}"><i class="fa-solid fa-up-right-from-square me-1"></i> Open in a new tab</a><div class="small text-muted mt-2">${cast ? (emb ? "You are watching an external stream. Chat with everyone beside it." : "Only the host is on camera. Use the chat to take part.") : "Mics start muted. Unmute to speak. The host should join first."}</div>` : ""}</div></div>
+    ${r.status === "live" ? `<div class="small text-muted mt-2">${emb ? "You are watching an external stream. Chat with everyone beside it." : cast ? "KOIN Meet broadcast. The host shares video and audio; use the chat to take part." : "Welcome to KOIN Meet. Choose your microphone and camera controls below."}</div>` : ""}</div></div>
     <div class="col-lg-4"><div class="card p-3"><b class="mb-2"><i class="fa-regular fa-comments me-1"></i> Live chat</b><div id="lchat" class="lchat"></div>
       <div class="pills my-2" id="lk"><button class="on" data-k="chat">Chat</button><button data-k="prayer">Prayer request</button></div>
       <div class="input-group input-group-sm"><input id="lmsg" class="form-control rounded-start-pill" placeholder="Say something…" maxlength="300"><button class="btn btn-mcw" id="lsend"><i class="fa-solid fa-paper-plane"></i></button></div>
       <button class="btn btn-light btn-sm mt-2" id="lamen"><i class="fa-solid fa-hands-praying text-primary me-1"></i> Amen</button></div></div></div>`;
+  if (r.status === "live" && !emb) { try { await window.KOINMeetReady; await window.KOINMeet.mount("#koinMeetStage", id, {host, title:r.title, audioOnly:false, viewerOnly:cast && !host}); } catch(e) { const st=$("#koinMeetStage"); if(st) st.innerHTML=`<div class="alert alert-warning">KOIN Meet could not load: ${esc(e.message)}</div>`; } }
   let last = 0, lkind = "chat"; const box = $("#lchat");
   const msg = x => x.kind === "amen" ? `<div class="text-center small text-muted my-1"><i class="fa-solid fa-hands-praying text-primary"></i> ${esc(x.name)} said Amen</div>`
     : `<div class="d-flex gap-2 my-2">${av(x.name, 28, x.photo)}<div class="${x.kind === "prayer" ? "prq" : "bg-light"} rounded-4 px-3 py-1 small"><b>${esc(x.name)}</b>${x.kind === "prayer" ? ' <span class="chip">Prayer request</span>' : ""}<div>${esc(x.body)}</div></div></div>`;
@@ -307,7 +319,7 @@ async function liveRoom(id) {
 
 // ---- router
 async function go() {
-  clearInterval(poll); if (window.warStop) warStop();
+  clearInterval(poll); if (window.KOINMeet) window.KOINMeet.stop(); if (window.warStop) warStop();
   if (!location.hash.startsWith("#/live")) $("#v-live").innerHTML = "";
   if (!location.hash.startsWith("#/war")) $("#v-war").innerHTML = "";
   const [v, a] = (location.hash.slice(2) || "feed").split("/"), vv = v === "group" || v === "g" ? "feed" : v === "tag" ? "post" : v === "u" ? "profile" : v;

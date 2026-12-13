@@ -1,9 +1,15 @@
-# SQLite databases
-*.db
-*.sqlite
-*.sqlite3
-# Virtual environments
+.env
+.env.*
+!.env.livekit.example
+__pycache__/
+*.pyc
+# ==============================
+# VIRTUAL ENVIRONMENTS
+# ==============================
+.venv/
 venv/
 env/
-.venv/
 ENV/
+virtualenv/
+venv.bak/
+env.bak/

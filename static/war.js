@@ -25,12 +25,12 @@ async function warRoom(id) {
   warStop();
   let s = await api("war/" + id), off = s.now - Date.now() / 1000, last = 0, sig = {};
   const host = s.host_id === me.id, st0 = s.status;
-  const audio = `https://${s.jitsi}/${s.slug}#config.prejoinPageEnabled=false&config.startAudioOnly=true&config.startWithVideoMuted=true&config.startWithAudioMuted=${host ? "false" : "true"}&userInfo.displayName=${encodeURIComponent(JSON.stringify(me.name))}`;
+
   $("#v-war").innerHTML = `<a href="#/war" class="small text-decoration-none d-inline-block mb-2"><i class="fa-solid fa-chevron-left"></i> All war rooms</a><div class="row g-3"><div class="col-lg-8">
     <div class="card warhero p-3 mb-3"><div class="d-flex flex-wrap gap-2 align-items-center"><div class="cicon warico"><i class="fa-solid fa-shield-halved"></i></div><div class="flex-grow-1"><h5 class="mb-0 brandfont">${esc(s.title)}${s.status === "live" ? '<span class="livebadge">LIVE</span>' : ""}</h5><div class="small opacity-75">${esc(s.about || "")}</div><div class="small opacity-75"><i class="fa-solid fa-hands-praying"></i> <span id="whr">${s.here}</span> praying now · led by ${esc(s.host)}</div></div>
       <button class="btn btn-light btn-sm" data-a="gcopy" data-link="${esc(location.origin + "/#/war/" + id)}" data-name="${esc(s.title)}"><i class="fa-solid fa-share-nodes me-1"></i>Invite</button>${host && s.status === "live" ? `<button class="btn btn-danger btn-sm" data-a="rend" data-id="${id}">Close room</button>` : ""}</div></div>
     <div id="wnow"></div>
-    ${s.status === "live" ? `<div class="card p-3 mb-3"><b class="mb-2"><i class="fa-solid fa-headphones me-1"></i> Live prayer audio</b><div class="rounded-4 overflow-hidden bg-dark" style="height:260px"><iframe src="${esc(audio)}" allow="microphone; fullscreen; autoplay" title="Prayer audio"></iframe></div><div class="small text-muted mt-2">Mics start muted. Unmute to pray aloud. <a target="_blank" rel="noopener" href="${esc(audio)}">Open audio in a new tab</a></div></div>` : ""}
+    ${s.status === "live" ? `<div class="card p-3 mb-3"><b class="mb-2"><i class="fa-solid fa-headphones me-1"></i> Live prayer audio</b><div id="koinWarMeet"></div><div class="small text-muted mt-2">Join the KOIN audio room. Use the microphone control to pray aloud.</div></div>` : ""}
     <div class="card p-3 mb-3"><b class="mb-2"><i class="fa-solid fa-list-check me-1"></i> Prayer points</b><div id="wpts"></div>
       ${host ? '<details class="mt-2"><summary class="small fw-semibold">Edit prayer points</summary><textarea id="wpe" class="form-control my-2" rows="6" placeholder="One point per line. Add a verse after a bar: Pray for peace | Psalm 122:6"></textarea><button class="btn btn-mcw btn-sm" data-w="savepts">Save points</button></details>' : ""}</div></div>
     <div class="col-lg-4"><div class="card p-3"><div class="pills mb-3" id="wtabs"><button class="on" data-w="tab" data-t="chat">Chat</button><button data-w="tab" data-t="reqs">Requests</button><button data-w="tab" data-t="watch">Watch</button></div>
@@ -39,6 +39,7 @@ async function warRoom(id) {
       <div id="wt-reqs" class="d-none"><textarea id="wrq" class="form-control form-control-sm mb-2" rows="2" maxlength="300" placeholder="Add a prayer request for the room…"></textarea>
         <div class="d-flex align-items-center gap-2 mb-3"><label class="small"><input type="checkbox" id="wur"> Urgent</label><button class="btn btn-mcw btn-sm ms-auto" data-w="sendreq">Add request</button></div><div id="wreqs"></div></div>
       <div id="wt-watch" class="d-none"><p class="small text-muted">Keep watch around the clock. Take an hour and pray at that time each day. Times show in your time zone.</p><div id="wwatch"></div></div></div></div></div>`;
+  try { await window.KOINMeetReady; await window.KOINMeet.mount("#koinWarMeet", id, {host, title:s.title + " · War Room", audioOnly:true}); } catch(e) { const el=$("#koinWarMeet"); if(el) el.innerHTML=`<div class="alert alert-warning">KOIN audio could not load: ${esc(e.message)}</div>`; }
   if (host) $("#wpe").value = s.points.map(p => p.text + (p.ref ? " | " + p.ref : "")).join("\n");
 
   const drawTimer = () => {

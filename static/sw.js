@@ -1,6 +1,6 @@
 // KOIN service worker: keeps the app shell available offline. Never caches data or uploads.
-const CACHE = "koin-v2";
-const SHELL = ["/", "/static/style.css", "/static/app.js", "/static/social.js", "/static/war.js", "/static/lamps.js", "/static/tags.js", "/static/safety.js", "/static/mobile.js", "/static/church.js", "/static/presence.js", "/static/ticker.js"];
+const CACHE = "koin-v4";
+const SHELL = ["/", "/static/style.css", "/static/meet.css", "/static/meet-loader.js", "/static/button-sounds.js", "/static/app.js", "/static/social.js", "/static/war.js", "/static/lamps.js", "/static/tags.js", "/static/safety.js", "/static/mobile.js", "/static/church.js", "/static/presence.js", "/static/ticker.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

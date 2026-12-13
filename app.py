@@ -1,5 +1,12 @@
-import json, os, re, sqlite3, datetime, unicodedata, uuid
-import social, voice, live, community, warroom, lamps, media, tags, safety, church, presence
+import os
+from dotenv import load_dotenv
+
+# Load KOIN's local environment file before importing modules that read settings.
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"), override=False)
+
+import json, re, sqlite3, datetime, unicodedata, uuid
+import mailer, engagement
+import social, voice, live, community, warroom, lamps, media, tags, safety, church, presence, meet
 from flask import Flask, g, jsonify, request, session, render_template, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -64,9 +71,9 @@ def make_handle(con, name):
     return h
 
 def init():
-    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA + church.SCHEMA)
+    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + engagement.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA + church.SCHEMA + meet.SCHEMA)
     # upgrade older databases in place (adds columns introduced in later versions)
-    for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text", "role": "text default 'user'", "status": "text default 'active'", "until": "text", "terms_at": "text", "last_seen": "text", "show_online": "int default 1"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text", "hidden": "int default 0"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int"},
+    for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text", "role": "text default 'user'", "status": "text default 'active'", "until": "text", "terms_at": "text", "last_seen": "text", "show_online": "int default 1"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text", "hidden": "int default 0"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int", "invite_token": "text", "recording": "text default 'off'"},
                         "churches": {"lat": "real", "lng": "real", "phone": "text", "website": "text", "about": "text", "denom": "text", "owner_id": "int", "tagline": "text", "logo": "text", "cover": "text", "color": "text", "mission": "text", "welcome": "text", "email": "text", "tz": "text", "social": "text", "give_url": "text", "verified": "int default 0", "announcement": "text", "languages": "text"}}.items():
         have = {r[1] for r in c.execute(f"pragma table_info({table})")}
         for col, typ in cols.items():
@@ -120,6 +127,8 @@ def register():
     admins = {e.strip().lower() for e in os.environ.get("KOIN_ADMIN_EMAILS", "").split(",") if e.strip()}
     if email.lower() in admins or not db().execute("select 1 from users where role='admin'").fetchone():
         db().execute("update users set role='admin' where id=?", (cur.lastrowid,)); db().commit()
+    mailer.welcome(name, email.lower(), os.environ.get("KOIN_APP_URL", request.host_url.rstrip("/")))
+    engagement.sunday_nudge(app, db, cur.lastrowid, now)
     return jsonify(name=name)
 
 @app.post("/api/login")
@@ -130,6 +139,7 @@ def login():
     m = safety.blocked_msg(u)
     if m: return err(m, 403)
     session["uid"] = u["id"]
+    engagement.sunday_nudge(app, db, u["id"], now)
     return jsonify(name=u["name"])
 
 @app.post("/api/logout")
@@ -156,7 +166,9 @@ def chapter(book, ch):
 social.register(app, db, me, err, now)
 voice.register(app, BOOKS)
 live.register(app, db, me, err, now)
+meet.register(app, db, me, err, now)
 community.register(app, db, me, err, now)
+engagement.register(app, db, me, err, now)
 warroom.register(app, db, me, err, now)
 lamps.register(app, db, me, err, now)
 tags.register(app, db, me, err, now)

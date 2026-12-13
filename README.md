@@ -42,22 +42,21 @@ Optional soft music: put a royalty-free bed.mp3 in static/music.
 
 ## v5: nested comments and live fellowship
 - Comments can be replied to (threads), collapsed and deleted by their author. Deleting a comment deletes its replies.
-- Live tab: start or schedule prayer, worship, fellowship or Bible-study rooms. Video/audio is an embedded Jitsi room; chat, prayer requests and Amens are built in.
+- Live tab: start or schedule prayer, worship, fellowship or Bible-study rooms. KOIN Meet provides custom LiveKit video/audio; chat, prayer requests and Amens are built in.
   Followers are notified when a host goes live.
-- The public meet.jit.si server may limit embedded use. For real use set JITSI_DOMAIN to your own Jitsi server or a hosted Jitsi service
-  (e.g.  set JITSI_DOMAIN=meet.yourchurch.org ). Every room also has an "Open video in a new tab" button.
+- Earlier versions used Jitsi; v15 replaces that transport with KOIN Meet / LiveKit. See LIVEKIT_SETUP.md for the self-hosted setup.
 - Chat updates every 2.5 seconds (polling). For very large rooms add WebSockets, rate limiting and moderation tools.
 
 ## v6: friends, groups with invite links, broadcasts and conferences
 - Friends: send, accept, decline, cancel and remove. "Friends & following" feed tab. Friend-request badge on the nav.
 - Groups: create public or private groups with their own feed. Members share an invite link (#/invite/...). Private groups are visible only to members; admins can reset the link.
-- Live: Conference = interactive Jitsi room where people can speak. Broadcast = people watch: paste a YouTube or Facebook video/live link, or broadcast from the app (viewers get a reduced toolbar; this is a convenience, not a hard lock. For strict control use a moderated Jitsi such as JaaS).
+- Live: Conference = interactive KOIN Meet room where people can speak. Broadcast = people watch: paste a YouTube or Facebook video/live link, or broadcast from the app (viewers receive subscribe-only LiveKit permissions when watching a KOIN-hosted broadcast).
 - Friends and followers are notified when someone goes live.
 
 ## v7: War Room
 - Open a war room with a name, a focus, minutes per point and a list of prayer points ("point | Scripture").
 - Everyone sees the same current prayer point and a synchronized countdown. The leader steps Previous / Next / Restart, or taps any point.
-- Live prayer audio (Jitsi, audio-first), shared chat with Amens, a request wall ("I'm praying" counts, leader can turn a request into a point), and a 24-hour prayer watch where people take hours that repeat daily (shown in each person's local time).
+- Live prayer audio (KOIN Meet, audio-first), shared chat with Amens, a request wall ("I'm praying" counts, leader can turn a request into a point), and a 24-hour prayer watch where people take hours that repeat daily (shown in each person's local time).
 - Friends and followers are notified when a war room opens. War rooms stay open until the leader closes them.
 - Not built yet: reminders when your watch hour arrives (needs a background job and push notifications), and co-leaders.
 
@@ -115,3 +114,42 @@ Optional soft music: put a royalty-free bed.mp3 in static/music.
 ## v14: verse marquee and top-bar brand
 - The verse of the week is now one slim scrolling strip under the top bar on the Home page (tap or hover to pause, speaker button to listen). It no longer appears as a big card in the side column or the feed.
 - The KOIN name is shown at the top of every screen, including phones, like other social apps.
+
+
+## v15: KOIN Meet (LiveKit)
+- Replaced embedded Jitsi video/audio in KOIN Live conferences with a custom KOIN-branded LiveKit WebRTC interface.
+- Gallery tiles, participant count, microphone/camera controls, screen sharing, leave control and host recording controls.
+- Host can generate a guest invitation link; invited guests join in a standalone KOIN guest meeting page with a display name. Registered KOIN members can join while signed in.
+- KOIN War Room audio now uses the same LiveKit media layer while preserving prayer points, timer, prayer requests, chat and Amens.
+- Configurable room limit defaults to 100 participants; this is a software cap, not a guarantee that any VPS can carry 100 active video publishers. Load-test the chosen OVH VPS and network first.
+- Self-host LiveKit, Redis, Egress and private MinIO-compatible recording storage on the OVH VPS. See `LIVEKIT_SETUP.md`, `livekit.yaml.example`, `docker-compose.livekit.yml` and `.env.livekit.example`.
+- Required KOIN app environment variables: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`. Recording additionally needs `KOIN_RECORDINGS_BUCKET`, `KOIN_RECORDINGS_ACCESS_KEY`, `KOIN_RECORDINGS_SECRET_KEY`, `KOIN_RECORDINGS_REGION` and `KOIN_RECORDINGS_ENDPOINT`.
+- Existing SQLite databases are upgraded in place; do not delete `walk.db`.
+- Recording requires the separate LiveKit Egress worker and private S3-compatible storage. Obtain participant consent before recording.
+
+
+## v15: KOIN Meet (LiveKit Cloud)
+- Replaces Jitsi video rooms with a custom KOIN-branded LiveKit meeting interface.
+- Members can create/join live meetings; hosts can issue guest invitation links.
+- Includes camera, microphone, screen sharing, participant gallery, host recording controls and meeting recording history.
+- War Room audio uses the same LiveKit infrastructure while retaining synchronized prayer points, prayer requests and KOIN chat.
+- **No VPS required:** use LiveKit Cloud for media. Follow `LIVEKIT_SETUP.md` and `RENDER_ENVIRONMENT.md` to configure Render.
+- Meeting recordings require a private S3-compatible bucket (AWS S3, Cloudflare R2, etc.) in addition to LiveKit Cloud Egress.
+- The default room limit is 100; this is not a guarantee of 100 simultaneous HD publishers. Load-test and review provider usage/billing before large events.
+- Existing database is upgraded in place. Do not delete `walk.db`.
+
+
+### Local LiveKit credentials
+Copy `.env.livekit.example` to `.env` in the same folder as `app.py`, fill in your LiveKit Cloud URL/key/secret, install requirements, and restart Flask. `app.py` loads this file automatically. Never commit `.env`.
+
+
+## Branded engagement emails
+- New registrations receive a KOIN-branded welcome email with feature highlights.
+- Friend requests send an email with secure accept/decline confirmation links.
+- Creating a KOIN meeting invites existing friends by email with a description and YES/NO choices; no meeting link is disclosed. YES sends a join request to the host for approval.
+- Meeting invitations and host approval requests also appear in KOIN Alerts.
+- On Sunday, each user receives at most one church/fellowship reminder per local Sunday, encouraging them to use KOIN's Churches section.
+- Configure SMTP and `KOIN_APP_URL` using `RENDER_ENVIRONMENT.md`. Email sending is optional and safely skipped when SMTP is not configured.
+
+
+Production security: set a long random `SECRET_KEY` in Render so signed email action links cannot be forged. Set `KOIN_APP_URL` to the exact public HTTPS origin. Never commit `.env` or SMTP credentials.

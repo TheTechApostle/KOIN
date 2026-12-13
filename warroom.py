@@ -1,5 +1,5 @@
 """War room: live prayer sessions with shared prayer points, a synced timer, a request wall and a 24-hour prayer watch.
-A war room is a live room (kind='war') so it reuses the room chat, presence and Jitsi audio."""
+A war room is a live room (kind='war') so it reuses the room chat, presence and KOIN Meet audio."""
 import os, time, uuid
 from flask import jsonify, request
 
@@ -19,7 +19,6 @@ def parse_points(raw):
 
 def register(app, db, me, err, now):
     q1 = lambda sql, *a: db().execute(sql, a).fetchone()
-    JITSI = os.environ.get("JITSI_DOMAIN", "meet.jit.si")
     war = lambda rid: q1("select * from rooms where id=? and kind='war'", rid)
     here = lambda rid: q1("select count(*) from presence where room_id=? and seen>?", rid, time.time() - 20)[0]
     def is_host(rid):
@@ -63,7 +62,7 @@ def register(app, db, me, err, now):
         for w in db().execute("select w.hour,u.id,u.name from war_watch w join users u on u.id=w.user_id where w.room_id=? order by w.rowid", (rid,)):
             grid[w["hour"]].append({"id": w["id"], "name": w["name"]})
         host = q1("select name from users where id=?", r["host_id"])["name"]
-        return jsonify(id=rid, title=r["title"], about=r["about"], status=r["status"], host_id=r["host_id"], host=host, slug=r["slug"], jitsi=JITSI,
+        return jsonify(id=rid, title=r["title"], about=r["about"], status=r["status"], host_id=r["host_id"], host=host, slug=r["slug"], meet_provider="livekit",
                        cur=r["cur"] or 0, ends=r["ends"], plen=r["plen"] or 300, now=time.time(), utc_hour=time.gmtime().tm_hour, here=here(rid),
                        points=pts, requests=reqs, watch=[{"hour": h, "users": grid[h]} for h in range(24)])
 

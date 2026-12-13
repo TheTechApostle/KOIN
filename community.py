@@ -1,7 +1,7 @@
 """Friends (requests, accept, unfriend) and community groups with shareable invite links."""
 import uuid
 from flask import jsonify, request
-import safety
+import safety, engagement
 
 SCHEMA = """
 create table if not exists friends(requester int, addressee int, status text, created text, primary key(requester, addressee));
@@ -34,6 +34,7 @@ def register(app, db, me, err, now):
         if s == "none":
             db().execute("insert into friends values(?,?,?,?)", (me(), uid, "pending", now()))
             notify(uid, f"{uname()} sent you a friend request", "#/friends"); db().commit()
+            engagement.friend_request_email(app, db, me(), uid)
         return jsonify(ok=True)
 
     @app.post("/api/friends/<int:uid>/accept")

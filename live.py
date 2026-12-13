@@ -1,4 +1,5 @@
-"""Live fellowship rooms: video/audio via Jitsi (embedded) plus a live chat with prayer requests and Amens."""
+"""KOIN Live rooms: custom LiveKit video/audio plus live chat, prayer requests and Amens."""
+import engagement
 import os, re, time, uuid
 from flask import jsonify, request
 import safety
@@ -21,7 +22,6 @@ def parse_stream(u):
 
 def register(app, db, me, err, now):
     q1 = lambda sql, *a: db().execute(sql, a).fetchone()
-    JITSI = os.environ.get("JITSI_DOMAIN", "meet.jit.si")
 
     def here(rid): return q1("select count(*) from presence where room_id=? and seen>?", rid, time.time() - 20)[0]
     def ping(rid):
@@ -54,13 +54,15 @@ def register(app, db, me, err, now):
         cur = db().execute("insert into rooms(host_id,title,kind,about,slug,starts,status,created,mode,stream) values(?,?,?,?,?,?,?,?,?,?)",
                            (me(), title, kind, str(d.get("about", ""))[:400], "koin-" + uuid.uuid4().hex[:12], starts, status, now(), mode, stream))
         if status == "live": announce(cur.lastrowid, title)
-        db().commit(); return jsonify(id=cur.lastrowid)
+        db().commit()
+        engagement.room_invites(app, db, cur.lastrowid, me(), title, str(d.get("about", ""))[:400], starts)
+        return jsonify(id=cur.lastrowid)
 
     @app.get("/api/rooms/<int:rid>")
     def room(rid):
         r = db().execute("select r.*,u.name host,u.photo hphoto from rooms r join users u on u.id=r.host_id where r.id=?", (rid,)).fetchone()
         if not r: return err("Room not found", 404)
-        ping(rid); return jsonify(**dict(r), jitsi=JITSI, here=here(rid))
+        ping(rid); return jsonify(**dict(r), here=here(rid), meet_provider="livekit")
 
     def set_status(rid, frm, to):
         r = q1("select title from rooms where id=? and host_id=? and status=?", rid, me() or 0, frm)
