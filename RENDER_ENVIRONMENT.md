@@ -9,11 +9,11 @@ Required for meetings:
 - `KOIN_MEET_MAX_PARTICIPANTS` — `100` (room cap; not a capacity guarantee).
 
 Required for recording:
-- `KOIN_RECORDINGS_BUCKET` — private S3-compatible bucket name.
+- `KOIN_RECORDINGS_BUCKET` — private S3-compatible bucket name (for your Cloudflare setup, `koin`).
 - `KOIN_RECORDINGS_ACCESS_KEY` — bucket-scoped storage access key.
 - `KOIN_RECORDINGS_SECRET_KEY` — matching storage secret.
 - `KOIN_RECORDINGS_REGION` — provider region (`auto` for Cloudflare R2).
-- `KOIN_RECORDINGS_ENDPOINT` — S3-compatible endpoint. For AWS S3, leave unset.
+- `KOIN_RECORDINGS_ENDPOINT` — S3-compatible endpoint. For Cloudflare R2, use `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`; region should be `auto`. For AWS S3, leave unset.
 
 Never commit real credentials to GitHub or place them in frontend files.
 
@@ -36,3 +36,23 @@ Configure these Render Environment variables to send KOIN emails (no credentials
 Without SMTP configuration, KOIN still creates in-app notifications and all social features continue to work, but email delivery is skipped. Use a transactional email provider or a domain mailbox that permits application SMTP sending; Gmail accounts generally require an app password and eligible account settings.
 
 - `SECRET_KEY` — a long, random secret used to protect login sessions and signed email action links. Set it before deploying.
+
+## Per-user Google Drive recording delivery
+
+KOIN can optionally transfer a host's completed LiveKit recording from the temporary R2 bucket into that host's connected Google Drive. R2 remains the temporary LiveKit Egress destination; after Google confirms the upload, KOIN deletes the R2 object and keeps the Google Drive file link/ID in `meet_recordings`.
+
+Configure a Google OAuth Web application in Google Cloud Console, enable the Google Drive API, and add this exact authorized redirect URI (replace with your public KOIN origin):
+
+`https://YOUR-KOIN-DOMAIN/google-drive/callback`
+
+Add these Render environment variables:
+
+```env
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
+GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
+GOOGLE_REDIRECT_URI=https://YOUR-KOIN-DOMAIN/google-drive/callback
+```
+
+Users connect their own account from the host's **Recordings** panel. KOIN requests the `drive.file` scope, which limits access to files created by KOIN. Google OAuth consent-screen publishing/verification requirements depend on the app's audience and deployment status. Keep `SECRET_KEY` stable and private because it signs the OAuth state. OAuth refresh tokens are stored server-side in the KOIN database; protect the database and backups accordingly.
+
+A completed recording is transferred when the host opens the Recordings panel after Egress has finished. If the host has not connected Google Drive, the recording remains in R2. If Drive upload fails, KOIN retains the R2 copy and reports the upload error so it can be retried.

@@ -1,15 +1,17 @@
 .env
 .env.*
 !.env.livekit.example
-__pycache__/
-*.pyc
-# ==============================
-# VIRTUAL ENVIRONMENTS
-# ==============================
+!.env.example
 .venv/
 venv/
 env/
-ENV/
-virtualenv/
-venv.bak/
-env.bak/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.log
+static/uploads/*
+!static/uploads/.gitkeep
+.git/
+.env.livekit.example

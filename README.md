@@ -153,3 +153,7 @@ Copy `.env.livekit.example` to `.env` in the same folder as `app.py`, fill in yo
 
 
 Production security: set a long random `SECRET_KEY` in Render so signed email action links cannot be forged. Set `KOIN_APP_URL` to the exact public HTTPS origin. Never commit `.env` or SMTP credentials.
+
+### User-owned Google Drive for meeting recordings
+
+Hosts can connect Google Drive from the meeting **Recordings** panel. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` in Render and enable Google Drive API for the OAuth project. LiveKit still records temporarily to the configured R2 bucket; after Egress completes and the host opens recording history, KOIN uploads the MP4 to that host's Drive. Only after Google confirms the upload does KOIN remove the temporary R2 object. See `RENDER_ENVIRONMENT.md` for setup instructions.

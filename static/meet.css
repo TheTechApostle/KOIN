@@ -7,3 +7,5 @@
 .km-recording-list{padding:12px 16px;background:#20283a;color:#e2e8f0;font-size:12px;display:flex;gap:12px;flex-wrap:wrap}.km-recording-list a{color:#93c5fd}
 
 .km-screen{position:absolute;inset:5%;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none}.km-screen video{max-width:100%;max-height:100%;object-fit:contain;background:#080b12;border-radius:8px}.km-avatar{z-index:1}
+
+.km-recording-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:5px 0;border-bottom:1px solid #ffffff18}.km-recording-row a{color:#93c5fd}.km-delete-recording{border:1px solid #f87171;background:transparent;color:#fecaca;border-radius:7px;padding:3px 8px;font-size:11px}

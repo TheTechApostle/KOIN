@@ -35,11 +35,11 @@ LiveKit Cloud provides the Egress recording service, but recordings need a suppo
 Add these additional Render environment variables:
 
 ```env
-KOIN_RECORDINGS_BUCKET=koin-recordings
+KOIN_RECORDINGS_BUCKET=koin
 KOIN_RECORDINGS_ACCESS_KEY=YOUR_STORAGE_ACCESS_KEY
 KOIN_RECORDINGS_SECRET_KEY=YOUR_STORAGE_SECRET
 KOIN_RECORDINGS_REGION=auto
-KOIN_RECORDINGS_ENDPOINT=https://YOUR_S3_COMPATIBLE_ENDPOINT
+KOIN_RECORDINGS_ENDPOINT=https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com
 ```
 
 For AWS S3, use your bucket's AWS region and omit `KOIN_RECORDINGS_ENDPOINT` (or leave it blank). For Cloudflare R2, use the account-specific R2 S3 endpoint and `auto` region. Keep the bucket private. KOIN generates time-limited download links for the meeting host.
