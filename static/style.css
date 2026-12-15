@@ -195,3 +195,12 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}img,video,iframe{max-w
 .feed-more:hover{text-decoration:underline}
 .act{transition:background .18s ease,color .18s ease,transform .18s ease}
 .act:active{transform:scale(.97)}
+
+/* Admin-published devotional styling in the Home feed */
+.koin-devotional-feed .koin-devotional-title{display:block;font-weight:800;font-size:1.12rem;line-height:1.35;margin:0 0 .55rem;color:inherit}
+.koin-devotional-feed .koin-devotional-reference{display:inline-block;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-weight:700;font-size:.88rem;line-height:1.4;margin:0 0 .7rem;color:var(--acc);max-width:100%}
+.koin-devotional-feed p{margin:.35rem 0 .7rem;line-height:1.7}
+/* Devotional cards in the main Home feed: keep title and scripture reference distinct and legible. */
+.koin-devotional-feed .koin-devotional-title{display:block!important;font-weight:800!important;font-size:1.18rem!important;line-height:1.35!important;margin:0 0 .65rem!important}
+.koin-devotional-feed .koin-devotional-reference{display:inline-block!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;font-weight:750!important;max-width:100%!important;line-height:1.45!important;margin:0 0 .75rem!important}
+.koin-devotional-feed p{line-height:1.75!important;margin:.4rem 0 .75rem!important}

@@ -50,7 +50,7 @@ def register(app, db, me, err, now):
         post_id = row['feed_post_id'] if row else None
         db().execute('update spiritual_content set share_to_feed=? where id=?', (1 if share_to_feed else 0, content_id))
         should_share = bool(published and share_to_feed and (not publish_date or publish_date <= now()[:10]))
-        text = '\n\n'.join(x for x in [title.strip(), reference.strip(), plain_text(body)] if x)[:2000]
+        text = '[[KOIN_DEVOTIONAL]]\n' + '\n\n'.join(x for x in [title.strip(), reference.strip(), plain_text(body)] if x)[:2000]
         if should_share:
             updated = 0
             if post_id:

@@ -15,4 +15,4 @@ static/uploads/*
 !static/uploads/.gitkeep
 .git/
 .env.livekit.example
-
+walk.db
