@@ -242,6 +242,8 @@ body{font-variant-numeric:lining-nums}
 .cform .form-control{background:#f3f0e8;border-color:transparent}.cform .form-control:focus{background:#fff;border-color:var(--acc)}
 .cform .btn-light{background:#f3f0e8}
 .btn:disabled,.btn-gold:disabled{opacity:.82;cursor:progress}
+/* mobile menus: lift whatever holds an open menu above the dimming backdrop (z 1055) so its items receive taps */
+body.dd-open .topbar:has(.dropdown-menu.show),body.dd-open .card:has(.dropdown-menu.show),body.dd-open .card:has(.dropdown.show),body.dd-open .modal-content:has(.dropdown-menu.show){z-index:1070}
 /* ---------- phones */
 @media(max-width:767.98px){
   :root{--tbh:56px}
