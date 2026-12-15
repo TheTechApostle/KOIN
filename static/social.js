@@ -16,20 +16,26 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
 document.querySelectorAll("[data-eye]").forEach(b => b.onclick = () => { const i = $("#" + b.dataset.eye); i.type = i.type === "password" ? "text" : "password"; });
 $("#rphoto").onchange = e => { const f = e.target.files[0]; if (!f) return; $("#rprev").src = URL.createObjectURL(f); $("#rprev").classList.remove("d-none"); };
 $("#rp").oninput = e => { const v = e.target.value, sc = (v.length >= 8) + (/[A-Z]/.test(v)) + (/\d/.test(v)) + (/[^A-Za-z0-9]/.test(v)); $("#pwb").style.width = sc * 25 + "%"; $("#pwb").style.background = ["#ef4444", "#ef4444", "#f59e0b", "#84cc16", "#22c55e"][sc]; };
-async function authReq(url, body, errEl) {
-  const r = await fetch(url, {method: "POST", body, headers: body instanceof FormData ? {} : {"Content-Type": "application/json"}});
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) { $(errEl).textContent = j.error || "Something went wrong"; return false; }
-  await who(); go(); return true;
+// instant feedback: disable the button and show progress while the server answers (returns an undo function)
+const busy = (b, html) => { if (!b || b.disabled) return null; const old = b.innerHTML; b.disabled = true; b.innerHTML = html || '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>'; return () => { b.disabled = false; b.innerHTML = old; }; };
+async function authReq(url, body, errEl, label) {
+  const btn = $(errEl).closest("form").querySelector("button:not([type=button])"), undo = busy(btn, `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>${label}`);
+  if (!undo) return false;
+  try {
+    const r = await fetch(url, {method: "POST", body, headers: body instanceof FormData ? {} : {"Content-Type": "application/json"}});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { $(errEl).textContent = j.error || "Something went wrong"; undo(); return false; }
+    who().catch(() => {}); go(); return true;
+  } catch (_) { $(errEl).textContent = "Network problem. Please try again."; undo(); return false; }
 }
-$("#lf").onsubmit = e => { e.preventDefault(); $("#aerr1").textContent = ""; authReq("/api/login", JSON.stringify({email: $("#le").value, password: $("#lp").value}), "#aerr1"); };
+$("#lf").onsubmit = e => { e.preventDefault(); $("#aerr1").textContent = ""; authReq("/api/login", JSON.stringify({email: $("#le").value, password: $("#lp").value}), "#aerr1", "Signing in…"); };
 $("#rf").onsubmit = e => {
   e.preventDefault(); const er = $("#aerr2"); er.textContent = "";
   if ($("#rp").value !== $("#rp2").value) return er.textContent = "Passwords do not match";
   if (!$("#rt").checked) return er.textContent = "Please accept the community promise";
   const fd = new FormData(); fd.append("name", $("#rn").value); fd.append("email", $("#re").value); fd.append("city", $("#rc").value); fd.append("password", $("#rp").value); fd.append("terms", "1");
   if ($("#rphoto").files[0]) fd.append("photo", $("#rphoto").files[0]);
-  authReq("/api/register", fd, "#aerr2");
+  authReq("/api/register", fd, "#aerr2", "Creating your account…");
 };
 
 // ---- shell
@@ -56,27 +62,28 @@ function cnode(c, kids, depth, pid) {
     <div class="input-group input-group-sm mt-1 d-none" id="rb${c.id}"><input class="form-control rounded-start-pill cin" id="r${c.id}" placeholder="Reply to ${esc(c.name)}…"><button class="btn btn-light rounded-end-pill" data-a="rp" data-id="${c.id}" data-pid="${pid}"><i class="fa-solid fa-paper-plane"></i></button></div>
   </div></div>${open ? rs.map(r => cnode(r, kids, depth + 1, pid)).join("") : ""}</div>`;
 }
-function thread(p) {
+function thread(p, full) {
   const kids = {}, top = [];
   p.comments.forEach(c => c.parent ? (kids[c.parent] = kids[c.parent] || []).push(c) : top.push(c));
-  const all = openSet.has("p" + p.id), shown = all ? top : top.slice(-3);
-  return (top.length > 3 ? `<a href="#" class="small text-muted fw-semibold text-decoration-none d-block mt-2" data-a="toggle" data-id="p${p.id}">${all ? "Show fewer comments" : "View all " + top.length + " comments"}</a>` : "") + shown.map(c => cnode(c, kids, 0, p.id)).join("");
+  const shown = full ? top : top.slice(-2);
+  return (!full && top.length > 2 ? `<a href="#/post/${p.id}" class="viewall">View all ${p.comments.length} comments</a>` : "") + shown.map(c => cnode(c, kids, 0, p.id)).join("");
 }
 
 // ---- posts
-const post = p => `<div class="card p-3 mb-3 ${(p.body || "").startsWith("[[KOIN_DEVOTIONAL]]") ? "post-devotional" : ""}" data-post-card="${p.id}" data-body="${esc(p.body)}">
+const post = (p, full) => `<div class="card p-3 mb-3 ${(p.body || "").startsWith("[[KOIN_DEVOTIONAL]]") ? "post-devotional" : ""}" data-post-card="${p.id}" data-body="${esc(p.body)}">
   <div class="d-flex gap-2 align-items-center">${av(p.name, 42, p.photo)}<div>${p.uid ? `<a href="#/profile/${p.uid}" class="fw-semibold text-decoration-none text-dark">${esc(p.name)}</a>` : `<b>Anonymous</b>`}${p.cgrp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/g/${p.cid}" class="text-decoration-none">${esc(p.cgrp)}</a></small>` : ""}${p.grp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/group/${p.gid}" class="text-decoration-none">${esc(p.grp)}</a></small>` : ""}
     <div class="small text-muted"><a href="#/post/${p.id}" class="text-muted text-decoration-none">${ago(p.created)}</a> · ${KIND[p.kind]}${p.urgent ? ' · <span class="text-danger fw-bold"><i class="fa-solid fa-circle-exclamation"></i> Urgent</span>' : ""}</div></div>
     <div class="dropdown ms-auto"><button class="btn btn-sm text-muted" data-bs-toggle="dropdown" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button><ul class="dropdown-menu dropdown-menu-end">${p.own ? `<li><button class="dropdown-item" data-a="edit" data-id="${p.id}" data-body="${esc(p.body)}"><i class="fa-regular fa-pen-to-square me-2"></i>Edit post</button></li><li><hr class="dropdown-divider"></li><li><button class="dropdown-item text-danger" data-a="del" data-id="${p.id}"><i class="fa-regular fa-trash-can me-2"></i>Delete post</button></li>` : `<li><button class="dropdown-item" data-s="report" data-k="post" data-id="${p.id}" data-u="${p.uid || 0}" data-n="${esc(p.name)}"><i class="fa-regular fa-flag me-2"></i>Report post</button></li>${p.uid ? `<li><button class="dropdown-item" data-s="mute" data-id="${p.uid}"><i class="fa-regular fa-bell-slash me-2"></i>Mute ${esc(p.name)}</button></li><li><button class="dropdown-item text-danger" data-s="block" data-id="${p.uid}" data-n="${esc(p.name)}"><i class="fa-solid fa-ban me-2"></i>Block ${esc(p.name)}</button></li>` : ""}`}</ul></div></div>
   ${postBody(p)}
-  <div class="small text-muted mb-1"><i class="fa-regular fa-thumbs-up"></i> ${p.likes}${p.kind === "prayer" ? ` · <i class="fa-solid fa-dove"></i> ${p.praying} praying` : ""} · ${p.comments.length} comments</div>
-  <div class="d-flex gap-1 border-top pt-1">
-    <button class="act ${p.liked ? "on" : ""}" data-a="like" data-id="${p.id}"><i class="fa-regular fa-thumbs-up"></i> Like</button>
+  <div class="postcount"><span><i class="fa-regular fa-thumbs-up"></i> ${p.likes}${p.kind === "prayer" ? ` · <i class="fa-solid fa-dove"></i> ${p.praying} praying` : ""}</span>${full ? `<span>${p.comments.length} comment${p.comments.length === 1 ? "" : "s"}</span>` : `<a href="#/post/${p.id}">${p.comments.length} comment${p.comments.length === 1 ? "" : "s"}</a>`}</div>
+  <div class="postacts">
+    <button class="act ${p.liked ? "on" : ""}" data-a="like" data-id="${p.id}"><i class="fa-${p.liked ? "solid" : "regular"} fa-thumbs-up"></i> Like</button>
+    <button class="act" data-a="cmopen" data-id="${p.id}"><i class="fa-regular fa-comment"></i> Comment</button>
     ${p.kind === "prayer" ? `<button class="act ${p.mine ? "ok" : ""}" data-a="pray" data-id="${p.id}"><i class="fa-solid fa-dove"></i> ${p.mine ? "Praying" : "I’ll pray"}</button>` : ""}
     <button class="act" data-a="share" data-txt="${esc(p.body)}"><i class="fa-solid fa-share-nodes"></i> Share</button></div>
-  ${thread(p)}
-  <div class="input-group input-group-sm mt-2"><input class="form-control rounded-start-pill cin" id="c${p.id}" placeholder="Write a comment…"><button class="btn btn-light rounded-end-pill" data-a="cm" data-id="${p.id}"><i class="fa-solid fa-paper-plane"></i></button></div></div>`;
-const render = async (sel, qs) => { const ps = await api("feed?" + qs); $(sel).innerHTML = ps.map(post).join("") || '<p class="text-muted text-center py-4"><i class="fa-regular fa-comments fa-2x d-block mb-2"></i>Nothing here yet. Be the first to share.</p>'; };
+  <div class="cthread">${thread(p, full)}</div>
+  <div class="cform ${full || openSet.has("f" + p.id) ? "" : "d-none"}" id="cf${p.id}">${av(me.name, 32, me.photo)}<div class="input-group input-group-sm"><input class="form-control rounded-start-pill cin" id="c${p.id}" placeholder="Write a comment…" autocomplete="off"><button class="btn btn-light rounded-end-pill" data-a="cm" data-id="${p.id}" aria-label="Send comment"><i class="fa-solid fa-paper-plane"></i></button></div></div></div>`;
+const render = async (sel, qs) => { const ps = await api("feed?" + qs); $(sel).innerHTML = ps.map(p => post(p, String(qs || "").startsWith("post="))).join("") || '<p class="text-muted text-center py-4"><i class="fa-regular fa-comments fa-2x d-block mb-2"></i>Nothing here yet. Be the first to share.</p>'; };
 const loadFeed = () => { const q = new URLSearchParams({scope, kind: kindF}); if (curGroup) q.set("group", curGroup.id); if (curCommunity) q.set("community", curCommunity.id); if (window.lampsLoad) lampsLoad(!curGroup && !curCommunity); return render("#feed", q); };
 $("#kinds").onclick = e => { const b = e.target.closest("button"); if (!b) return; ckind = b.dataset.k; document.querySelectorAll("#kinds button").forEach(x => x.classList.toggle("on", x === b)); $("#popts").classList.toggle("d-none", ckind !== "prayer"); $("#ptext").placeholder = {post: "What’s on your heart?", prayer: "How can we pray for you?", testimony: "Share what God has done…"}[ckind]; };
 $("#ftabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; scope = b.dataset.s || "all"; kindF = b.dataset.k || ""; document.querySelectorAll("#ftabs button").forEach(x => x.classList.toggle("on", x === b)); loadFeed(); };
@@ -122,6 +129,7 @@ document.addEventListener("click", async e => {
   if (a === "share") { const tx = t.dataset.txt + "\n— shared from KOIN"; if (navigator.share) { navigator.share({text: tx, url: location.origin}).catch(() => {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(tx); return note("Copied. Paste it anywhere to share."); }
   if (a === "gcopy") { const l = t.dataset.link; if (navigator.share) navigator.share({title: t.dataset.name, text: "Join us on KOIN", url: l}).catch(() => {}); else { if (navigator.clipboard) navigator.clipboard.writeText(l); note("Link copied. Paste it to share."); } return; }
   if (a === "reply") { const b = $("#rb" + id); b.classList.toggle("d-none"); if (!b.classList.contains("d-none")) $("#r" + id).focus(); return; }
+  if (a === "cmopen") { if (location.hash.startsWith("#/post/")) { const i = $("#c" + id); if (i) i.focus(); return; } openSet.add("f" + id); const f = $("#cf" + id); if (f) { f.classList.remove("d-none"); const i = $("#c" + id); if (i) i.focus(); } return; }
   if (a === "toggle") { openSet.has(id) ? openSet.delete(id) : openSet.add(id); return go(); }
   if (a === "more") {
     const copy = document.getElementById("feed-copy-" + id);
@@ -131,6 +139,9 @@ document.addEventListener("click", async e => {
     t.innerHTML = expanded ? 'Show less <i class="fa-solid fa-chevron-up ms-1"></i>' : 'Read more <i class="fa-solid fa-chevron-down ms-1"></i>';
     return;
   }
+  const PEND = {fadd: '<i class="fa-solid fa-check me-1"></i>Request sent', facc: '<i class="fa-solid fa-check me-1"></i>Accepted', follow: '<i class="fa-solid fa-check me-1"></i>Following', join: '<i class="fa-solid fa-check me-1"></i>Joined', gjoin: '<i class="fa-solid fa-check me-1"></i>Joined', fdec: null, gleave: null, greset: null, rstart: null, rend: null};
+  const undo = a in PEND ? busy(t, PEND[a]) : null;
+  if (a in PEND && !undo) return;
   try {
     if (a === "logout") await api("logout", "POST");
     else if (a === "like") await api(`posts/${id}/like`, "POST");
@@ -152,9 +163,11 @@ document.addEventListener("click", async e => {
     else if (a === "rend") await api(`rooms/${id}/end`, "POST");
     else if (a === "follow") await api(`users/${id}/follow`, "POST");
     else if (a === "join") await api(`churches/${id}/join`, "POST");
-  } catch (_) { return; }
-  await who(); if (me.id) go();
+  } catch (_) { if (undo) undo(); return; }
+  who().catch(() => {}); go();
 });
+
+document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && e.target.classList && e.target.classList.contains("cin") && (!$("#sugg") || $("#sugg").classList.contains("d-none"))) { const b = e.target.parentElement.querySelector("button[data-a]"); if (b) { e.preventDefault(); b.click(); } } });
 
 // ---- search
 $("#q").oninput = async e => {

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 # Load KOIN's local environment file before importing modules that read settings.
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"), override=False)
 
-import json, re, sqlite3, datetime, unicodedata, uuid
+import json, re, sqlite3, datetime, unicodedata, uuid, threading
 import mailer, engagement
 import social, voice, live, community, warroom, lamps, media, tags, safety, church, presence, meet, spiritual
 from flask import Flask, g, jsonify, request, session, render_template, send_from_directory
@@ -44,6 +44,14 @@ def db():
     if "db" not in g:
         g.db = sqlite3.connect(DB); g.db.row_factory = sqlite3.Row
     return g.db
+
+def background(fn):
+    """Run slow work (SMTP etc.) after the response so users never wait on it."""
+    def run():
+        with app.app_context():
+            try: fn()
+            except Exception: app.logger.exception("background task failed")
+    threading.Thread(target=run, daemon=True).start()
 
 @app.teardown_appcontext
 def close(_):
@@ -128,8 +136,8 @@ def register():
     admins = {e.strip().lower() for e in os.environ.get("KOIN_ADMIN_EMAILS", "").split(",") if e.strip()}
     if email.lower() in admins or not db().execute("select 1 from users where role='admin'").fetchone():
         db().execute("update users set role='admin' where id=?", (cur.lastrowid,)); db().commit()
-    mailer.welcome(name, email.lower(), os.environ.get("KOIN_APP_URL", request.host_url.rstrip("/")))
-    engagement.sunday_nudge(app, db, cur.lastrowid, now)
+    app_url, new_id, addr = os.environ.get("KOIN_APP_URL", request.host_url.rstrip("/")), cur.lastrowid, email.lower()
+    background(lambda: (mailer.welcome(name, addr, app_url), engagement.sunday_nudge(app, db, new_id, now)))
     return jsonify(name=name)
 
 @app.post("/api/login")

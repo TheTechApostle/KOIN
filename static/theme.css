@@ -231,6 +231,17 @@ body{font-variant-numeric:lining-nums}
 .chrow-act .btn,.chactions .btn{display:inline-flex;align-items:center;justify-content:center;gap:2px}
 #near{white-space:nowrap}#v-churches>.card:first-of-type>.d-flex{align-items:center}
 .wordmark{background:linear-gradient(100deg,#f7e2a6 0%,#e0b04f 45%,#c99a3b 70%,#f7e2a6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 8px 22px rgba(201,154,59,.3))}
+/* ---------- Facebook-style post footer */
+.postcount{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);padding:2px 2px 8px}
+.postcount a{color:var(--muted);text-decoration:none}.postcount a:hover{color:var(--acc);text-decoration:underline}
+.postacts{display:flex;gap:4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 0}
+.postacts .act{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;font-size:14px}
+.postacts .act.on{color:var(--acc)}
+.viewall{display:inline-block;margin:10px 0 2px;font-weight:600;font-size:14px;color:var(--muted);text-decoration:none}.viewall:hover{color:var(--acc);text-decoration:underline}
+.cform{display:flex;gap:8px;align-items:center;margin-top:10px}.cform .input-group{flex:1}
+.cform .form-control{background:#f3f0e8;border-color:transparent}.cform .form-control:focus{background:#fff;border-color:var(--acc)}
+.cform .btn-light{background:#f3f0e8}
+.btn:disabled,.btn-gold:disabled{opacity:.82;cursor:progress}
 /* ---------- phones */
 @media(max-width:767.98px){
   :root{--tbh:56px}
