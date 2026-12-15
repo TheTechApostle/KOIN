@@ -1,0 +1,12 @@
+# LiveKit Cloud credentials — configure these in Render Environment, not in Git.
+LIVEKIT_URL=wss://YOUR-PROJECT.livekit.cloud
+LIVEKIT_API_KEY=replace_with_livekit_cloud_api_key
+LIVEKIT_API_SECRET=replace_with_livekit_cloud_api_secret
+KOIN_MEET_MAX_PARTICIPANTS=100
+
+# Required only for meeting recordings. Use a private S3-compatible bucket.
+KOIN_RECORDINGS_BUCKET=koin-recordings
+KOIN_RECORDINGS_ACCESS_KEY=replace_with_bucket_scoped_access_key
+KOIN_RECORDINGS_SECRET_KEY=replace_with_bucket_scoped_secret
+KOIN_RECORDINGS_REGION=auto
+KOIN_RECORDINGS_ENDPOINT=https://YOUR-S3-COMPATIBLE-ENDPOINT

@@ -98,6 +98,19 @@ def register(app, db, me, err, now):
         tags.apply(db(), me(), "Someone" if (f.get("anon") == "1" and kind == "prayer") else uname(), cur.lastrowid, body, f"#/post/{cur.lastrowid}", now(), "a post")
         db().commit(); return jsonify(ok=True)
 
+    @app.put("/api/posts/<int:pid>")
+    def edit_post(pid):
+        if not me(): return err("Please log in first", 401)
+        post = q1("select id,user_id,body from posts where id=?", pid)
+        if not post: return err("Post not found", 404)
+        if post["user_id"] != me(): return err("You can only edit your own posts", 403)
+        data = request.get_json(force=True) or {}
+        body = str(data.get("body", "")).strip()[:12000]
+        if not body: return err("Post content cannot be empty")
+        db().execute("update posts set body=? where id=? and user_id=?", (body, pid, me()))
+        db().commit()
+        return jsonify(ok=True)
+
     @app.delete("/api/posts/<int:pid>")
     def del_post(pid):
         db().execute("delete from post_tags where post_id in (select id from posts where id=? and user_id=?)", (pid, me() or 0)); db().execute("delete from posts where id=? and user_id=?", (pid, me() or 0)); db().commit(); return jsonify(ok=True)

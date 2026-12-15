@@ -1,0 +1,18 @@
+# Copy to livekit.yaml and replace the example domain/cert paths.
+port: 7880
+log_level: info
+keys:
+  REPLACE_WITH_LIVEKIT_API_KEY: REPLACE_WITH_LONG_RANDOM_API_SECRET
+rtc:
+  use_external_ip: true
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 60000
+redis:
+  address: 127.0.0.1:6379
+turn:
+  enabled: true
+  domain: turn.example.com
+  tls_port: 5349
+  cert_file: /etc/letsencrypt/live/turn.example.com/fullchain.pem
+  key_file: /etc/letsencrypt/live/turn.example.com/privkey.pem

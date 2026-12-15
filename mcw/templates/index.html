@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24115c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KOIN">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+<title>KOIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Cinzel:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='meet.css') }}" rel="stylesheet">
+</head>
+<body>
+<div id="landing">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <div class="land">
+    <div class="hero">
+      <div class="d-flex align-items-center gap-3"><span class="mark"><i class="fa-solid fa-cross"></i></span><span class="wordmark">KOIN</span></div>
+      <h1>Walk together<br>in <em>faith</em>.</h1>
+      <p class="small opacity-75 mb-1"><b>KOIN</b> comes from <i>koinonia</i>, the Greek word for fellowship.</p>
+      <p class="lead opacity-75">One home for believers everywhere. Share what’s on your heart, stand in prayer for each other, and find a church near you.</p>
+      <div class="feat"><i class="fa-solid fa-hands-praying"></i><div><b>Prayer wall</b><div class="small opacity-75">Post a need and let believers stand with you.</div></div></div>
+      <div class="feat"><i class="fa-solid fa-church"></i><div><b>Churches on the map</b><div class="small opacity-75">Find, join and get directions to churches around you.</div></div></div>
+      <div class="feat"><i class="fa-solid fa-book-bible"></i><div><b>Scripture in your language</b><div class="small opacity-75">Read and listen in many languages.</div></div></div>
+    </div>
+    <div class="glass">
+      <div class="atabs"><button class="on" data-tab="lf">Log in</button><button data-tab="rf">Create account</button></div>
+      <form id="lf">
+        <div class="fld"><i class="fa-regular fa-envelope l"></i><input id="le" type="email" placeholder="Email address" required></div>
+        <div class="fld"><i class="fa-solid fa-lock l"></i><input id="lp" type="password" placeholder="Password" required><button type="button" class="eye" data-eye="lp"><i class="fa-regular fa-eye"></i></button></div>
+        <div class="aerr" id="aerr1"></div>
+        <button class="btn-gold">Log in <i class="fa-solid fa-arrow-right ms-1"></i></button>
+      </form>
+      <form id="rf" class="d-none">
+        <label class="avpick"><input type="file" id="rphoto" accept="image/*" hidden><img id="rprev" class="d-none" alt=""><i class="fa-solid fa-camera"></i></label>
+        <div class="text-center small opacity-75 mb-3">Add a profile photo</div>
+        <div class="fld"><i class="fa-regular fa-user l"></i><input id="rn" placeholder="Full name" required></div>
+        <div class="fld"><i class="fa-regular fa-envelope l"></i><input id="re" type="email" placeholder="Email address" required></div>
+        <div class="fld"><i class="fa-solid fa-location-dot l"></i><input id="rc" placeholder="City"></div>
+        <div class="fld"><i class="fa-solid fa-lock l"></i><input id="rp" type="password" placeholder="Password (8+ characters)" minlength="8" required><button type="button" class="eye" data-eye="rp"><i class="fa-regular fa-eye"></i></button></div>
+        <div class="pwbar"><i id="pwb"></i></div>
+        <div class="fld"><i class="fa-solid fa-shield-halved l"></i><input id="rp2" type="password" placeholder="Confirm password" required></div>
+        <label class="small d-flex gap-2 mb-2"><input type="checkbox" id="rt"> I agree to the <a href="/legal/terms" target="_blank" class="text-white">Terms</a>, <a href="/legal/privacy" target="_blank" class="text-white">Privacy Policy</a> and <a href="/legal/guidelines" target="_blank" class="text-white">Community Guidelines</a>.</label>
+        <div class="aerr" id="aerr2"></div>
+        <button class="btn-gold">Join the walk <i class="fa-solid fa-arrow-right ms-1"></i></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+<nav class="topbar sticky-top"><div class="container-xl d-flex flex-wrap gap-2 align-items-center py-2">
+  <a class="brand" href="#/feed" aria-label="KOIN home"><span class="mark"><i class="fa-solid fa-cross"></i></span><span class="wm">KOIN</span></a>
+  <div class="position-relative flex-grow-1 qwrap"><i class="fa-solid fa-magnifying-glass sicon"></i><input id="q" class="form-control form-control-sm search" placeholder="Search people or #topics" autocomplete="off"><div id="qres" class="list-group position-absolute w-100 d-none" style="z-index:30"></div></div>
+  <div class="d-flex gap-1 ms-auto align-items-center">
+    <button type="button" class="ib d-sm-none" id="qbtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <a class="ib d-none d-md-flex" data-v="feed" href="#/feed" title="Home"><i class="fa-solid fa-house"></i></a>
+    <a class="ib d-none d-md-flex" data-v="friends" href="#/friends" title="Friends"><i class="fa-solid fa-user-group"></i><span class="bdg d-none" id="bf"></span></a>
+    <a class="ib d-none d-md-flex" data-v="groups" href="#/groups" title="Groups"><i class="fa-solid fa-users"></i></a>
+    <a class="ib d-none d-md-flex" data-v="live" href="#/live" title="Live"><i class="fa-solid fa-video"></i></a>
+    <a class="ib d-none d-md-flex" data-v="war" href="#/war" title="War room"><i class="fa-solid fa-shield-halved"></i></a>
+    <a class="ib d-none d-md-flex" data-v="bible" href="#/bible" title="Bible"><i class="fa-solid fa-book-bible"></i></a>
+    <a class="ib d-none d-md-flex" data-v="growth" href="#/growth" title="Spiritual growth"><i class="fa-solid fa-seedling"></i></a>
+    <a class="ib d-none d-md-flex" data-v="churches" href="#/churches" title="Churches"><i class="fa-solid fa-church"></i></a>
+    <a class="ib" data-v="messages" href="#/messages" title="Messages"><i class="fa-solid fa-comment-dots"></i><span class="bdg d-none" id="bm"></span></a>
+    <a class="ib d-none d-md-flex" data-v="alerts" href="#/alerts" title="Notifications"><i class="fa-solid fa-bell"></i><span class="bdg d-none" id="ba"></span></a>
+    <div class="dropdown"><button class="avbtn" data-bs-toggle="dropdown" id="umenu"></button>
+      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" id="myprof" href="#/profile"><i class="fa-regular fa-user me-2"></i>My profile</a></li><li><a class="dropdown-item" href="#/settings"><i class="fa-solid fa-gear me-2"></i>Settings &amp; privacy</a></li><li id="modlink" class="d-none"><a class="dropdown-item" href="#/mod"><i class="fa-solid fa-user-shield me-2"></i>Moderation</a></li><li><button class="dropdown-item" data-a="logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button></li></ul></div>
+  </div>
+</div></nav>
+<div class="vticker d-none" id="vticker" role="region" aria-label="Verse of the week">
+  <button type="button" class="vtbtn" id="wplay" aria-label="Listen to the verse of the week"><i class="fa-solid fa-volume-high"></i></button>
+  <span class="vtlabel"><i class="fa-solid fa-book-bible me-1"></i>Verse of the week</span>
+  <div class="vtview" title="Tap to pause"><div class="vttrack" id="vttrack"><span class="vtgroup" id="vtgroup"><span id="wtxt"></span><span class="vtref" id="wref"></span></span></div></div>
+</div>
+<div class="container-xl py-3"><div class="row g-3">
+  <div class="col-lg-3 d-none d-lg-block"><div id="left" class="card sticky-lg"></div></div>
+  <div class="col-lg-6">
+    <div id="msg" class="alert alert-warning d-none"></div>
+    <div class="view" id="v-feed">
+      <div id="lamps" class="mb-3"></div>
+      <div id="ghead"></div>
+      <div class="card p-3 mb-3" id="composer">
+        <div class="d-flex gap-2"><span id="cav"></span><textarea id="ptext" class="form-control composer" rows="2" placeholder="What’s on your heart?"></textarea></div>
+        <div class="composer-hint small text-muted mt-2"><i class="fa-solid fa-at"></i> tag friends &nbsp;·&nbsp; <i class="fa-solid fa-hashtag"></i> add a topic</div>
+        <div id="cprev"></div>
+        <div class="blends mt-2 d-none" id="blends"></div>
+        <div class="d-flex align-items-center justify-content-between gap-2 mt-2 flex-wrap">
+          <div class="d-flex align-items-center gap-1">
+            <label class="ctool" title="Photo"><i class="fa-regular fa-image text-success"></i><input type="file" id="pimg" accept="image/*" hidden></label>
+            <label class="ctool" title="Video (30 seconds max)"><i class="fa-solid fa-video text-danger"></i><input type="file" id="pvid" accept="video/*" hidden></label>
+            <label class="ctool" title="Upload audio"><i class="fa-solid fa-music text-primary"></i><input type="file" id="paud" accept="audio/*" hidden></label>
+            <button type="button" class="ctool" id="prec" title="Record your voice"><i class="fa-solid fa-microphone text-danger"></i></button>
+            <button type="button" class="ctool" id="bltoggle" title="Colour background"><i class="fa-solid fa-palette" style="color:#a855f7"></i></button>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="dropdown"><button type="button" class="kindbtn" data-bs-toggle="dropdown" aria-label="Post type"><span id="kindlbl"><i class="fa-solid fa-pen"></i><span class="d-none d-sm-inline"> Post</span></span><i class="fa-solid fa-chevron-down" style="font-size:10px"></i></button>
+              <div class="dropdown-menu dropdown-menu-end" id="kinds"><button type="button" class="dropdown-item on" data-k="post"><i class="fa-solid fa-pen me-2"></i>Post</button><button type="button" class="dropdown-item" data-k="prayer"><i class="fa-solid fa-hands-praying me-2"></i>Prayer request</button><button type="button" class="dropdown-item" data-k="testimony"><i class="fa-solid fa-star me-2"></i>Testimony</button></div></div>
+            <button class="btn btn-mcw btn-sm px-3" id="ppost" style="height:34px"><i class="fa-solid fa-paper-plane me-1"></i>Post</button>
+          </div>
+        </div>
+        <div id="popts" class="d-none small mt-2"><label class="me-3"><input type="checkbox" id="purg"> Urgent</label><label><input type="checkbox" id="panon"> Post anonymously</label></div>
+      </div>
+      <div class="pills mb-3" id="ftabs"><button class="on" data-s="all">Everyone</button><button data-s="following">Friends &amp; following</button><button data-k="prayer">Prayer</button><button data-k="testimony">Testimonies</button></div>
+      <div id="feed"></div>
+    </div>
+    <div class="view d-none" id="v-bible"><div class="card p-3">
+      <h5 class="brandfont mb-3"><i class="fa-solid fa-book-bible text-primary me-2"></i>Read the Bible</h5>
+      <div class="row g-2 mb-2">
+        <div class="col-6"><select id="lang" class="form-select"><option value="en">English (KJV)</option><option value="pcm">Naija Pidgin</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option><option value="ha">Hausa</option><option value="sw">Kiswahili</option><option value="es">Español</option></select></div>
+        <div class="col-6"><select id="book" class="form-select"></select></div>
+        <div class="col-6"><select id="chap" class="form-select"></select></div>
+        <div class="col-6"><select id="verse" class="form-select"></select></div>
+      </div>
+      <div class="d-flex gap-2 mb-2 flex-wrap"><button class="btn btn-light" id="prev"><i class="fa-solid fa-chevron-left"></i></button><button class="btn btn-mcw" id="play"><i class="fa-solid fa-play me-1"></i> Play</button><button class="btn btn-light" id="stop"><i class="fa-solid fa-stop"></i></button><button class="btn btn-light" id="next"><i class="fa-solid fa-chevron-right"></i></button>
+        <label id="bedwrap" class="d-none small ms-auto align-self-center"><input type="checkbox" id="bedon"> Soft music</label><select id="rate" class="form-select w-auto ms-2"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></div>
+      <h5 id="bh"></h5><div id="btxt"></div><small class="text-muted" id="bstat"></small></div></div>
+    <div class="view d-none" id="v-growth"><div id="spiritual-app"></div></div>
+    <div class="view d-none" id="v-churches">
+      <div class="card p-3 mb-3"><div class="d-flex gap-2"><div class="position-relative flex-grow-1"><i class="fa-solid fa-magnifying-glass sicon"></i><input id="csearch" class="form-control search" placeholder="Search by city or church name"></div><button class="btn btn-mcw" id="near"><i class="fa-solid fa-location-crosshairs me-1"></i> Near me</button></div></div>
+      <div id="clist"></div>
+      <details class="card p-3 mt-3"><summary class="fw-semibold"><i class="fa-solid fa-plus me-2 text-primary"></i>Add your church</summary>
+        <input id="cn" class="form-control my-2" placeholder="Church name">
+        <select id="cd" class="form-select mb-2"><option value="">Denomination</option><option>Pentecostal</option><option>Catholic</option><option>Anglican</option><option>Baptist</option><option>Methodist</option><option>Orthodox</option><option>Non-denominational</option><option>Other</option></select>
+        <div class="row g-2 mb-2"><div class="col-6"><input id="cc" class="form-control" placeholder="City"></div><div class="col-6"><input id="cph" class="form-control" placeholder="Phone"></div></div>
+        <input id="ca" class="form-control mb-2" placeholder="Street address"><input id="cw" class="form-control mb-2" placeholder="Website (optional)"><input id="ct" class="form-control mb-2" placeholder="Service times, e.g. Sun 9am, Wed 6pm">
+        <textarea id="cab" class="form-control mb-2" rows="2" placeholder="About your church"></textarea>
+        <button class="btn btn-light mb-2" id="loc"><i class="fa-solid fa-location-crosshairs me-1"></i> Use my current location for the map pin</button><br>
+        <button class="btn btn-mcw" id="cadd">Submit church</button></details></div>
+    <div class="view d-none" id="v-messages"></div>
+    <div class="view d-none" id="v-alerts"></div>
+    <div class="view d-none" id="v-live"></div>
+    <div class="view d-none" id="v-friends"></div>
+    <div class="view d-none" id="v-post"></div>
+    <div class="view d-none" id="v-settings"></div>
+    <div class="view d-none" id="v-cstudio"></div>
+    <div class="view d-none" id="v-mod"></div>
+    <div class="view d-none" id="v-war"></div>
+    <div class="view d-none" id="v-invite"></div>
+    <div class="view d-none" id="v-groups">
+      <div class="card p-3 mb-3"><div class="position-relative"><i class="fa-solid fa-magnifying-glass sicon"></i><input id="gsearch" class="form-control search" placeholder="Search groups"></div>
+        <details class="mt-3"><summary class="btn btn-mcw btn-sm"><i class="fa-solid fa-plus me-1"></i> Create a group</summary>
+          <input id="gnm" class="form-control mt-3 mb-2" placeholder="Group name" maxlength="60"><textarea id="gab" class="form-control mb-2" rows="2" placeholder="What is this group about?"></textarea>
+          <select id="gpv" class="form-select mb-2"><option value="public">Public: anyone can find and join</option><option value="private">Private: invite link only</option></select>
+          <button class="btn btn-mcw" id="gnew">Create group</button></details></div>
+      <div id="glist"></div></div>
+    <div class="view d-none" id="v-profile"></div>
+  </div>
+  <div class="col-lg-3 rightcol">
+    <div class="card p-3"><b>People you may know</b><div id="ppl"></div></div>
+    <div class="card p-3 mt-3"><b><i class="fa-solid fa-hashtag me-1 text-primary"></i>Trending topics</b><div id="trend" class="mt-2"></div></div>
+    <div class="card p-3 mt-3"><b><i class="fa-solid fa-circle text-success me-1" style="font-size:9px"></i>Online now</b><div id="onl"><div class="small text-muted mt-2">Checking…</div></div></div>
+  </div>
+</div></div>
+<nav id="bnav" class="bnav d-md-none" aria-label="Main">
+  <a href="#/feed" data-v="feed"><i class="fa-solid fa-house"></i><span>Home</span></a>
+  <a href="#/friends" data-v="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span><b class="bdg d-none" id="bf2"></b></a>
+  <a href="#/live" data-v="live"><i class="fa-solid fa-video"></i><span>Live</span></a>
+  <a href="#/alerts" data-v="alerts"><i class="fa-solid fa-bell"></i><span>Alerts</span><b class="bdg d-none" id="ba2"></b></a>
+  <button type="button" data-bs-toggle="offcanvas" data-bs-target="#moreSheet" aria-label="More"><i class="fa-solid fa-bars"></i><span>More</span></button>
+</nav>
+<div class="offcanvas offcanvas-bottom" tabindex="-1" id="moreSheet" aria-label="More" style="height:auto;max-height:82vh;border-radius:22px 22px 0 0">
+  <div class="offcanvas-body" style="padding-bottom:calc(18px + env(safe-area-inset-bottom))">
+    <div class="sheet-handle"></div><div id="moreUser" class="mb-3"></div>
+    <div class="tiles">
+      <a class="tile" href="#/groups"><i class="fa-solid fa-users"></i>Groups</a>
+      <a class="tile" href="#/war"><i class="fa-solid fa-shield-halved"></i>War room</a>
+      <a class="tile" href="#/bible"><i class="fa-solid fa-book-bible"></i>Bible</a>
+      <a class="tile" href="#/growth"><i class="fa-solid fa-seedling"></i>Spiritual growth</a>
+      <a class="tile" href="#/churches"><i class="fa-solid fa-church"></i>Churches</a>
+      <a class="tile" href="#/messages"><i class="fa-solid fa-comment-dots"></i>Messages<b class="bdg d-none" id="bm2"></b></a>
+      <a class="tile" href="#/settings"><i class="fa-solid fa-gear"></i>Settings</a>
+      <a class="tile d-none" id="moremod" href="#/mod"><i class="fa-solid fa-user-shield"></i>Moderation</a>
+      <button class="tile d-none" id="tileinstall" type="button"><i class="fa-solid fa-mobile-screen"></i>Install app</button>
+      <button class="tile" type="button" data-a="logout"><i class="fa-solid fa-right-from-bracket"></i>Log out</button>
+    </div>
+  </div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='button-sounds.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='meet-loader.js') }}"></script>
+<script src="{{ url_for('static', filename='social.js') }}"></script>
+<script src="{{ url_for('static', filename='war.js') }}"></script>
+<script src="{{ url_for('static', filename='lamps.js') }}"></script>
+<script src="{{ url_for('static', filename='tags.js') }}"></script>
+<script src="{{ url_for('static', filename='safety.js') }}"></script>
+<script src="{{ url_for('static', filename='mobile.js') }}"></script>
+<script src="{{ url_for('static', filename='church.js') }}"></script>
+<script src="{{ url_for('static', filename='presence.js') }}"></script>
+<script src="{{ url_for('static', filename='ticker.js') }}"></script>
+<script src="{{ url_for('static', filename='spiritual.js') }}"></script>
+</body>
+</html>

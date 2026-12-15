@@ -1,0 +1,66 @@
+# Self-hosted KOIN Meet media + recording services.
+# LiveKit needs host networking so its WebRTC UDP media ports are directly reachable.
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    network_mode: host
+    command: ["redis-server", "--appendonly", "yes", "--bind", "127.0.0.1"]
+    volumes:
+      - koin-livekit-redis:/data
+
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    network_mode: host
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - redis
+
+  egress:
+    image: livekit/egress:latest
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      EGRESS_CONFIG_BODY: |
+        ws_url: ws://127.0.0.1:7880
+        api_key: ${LIVEKIT_API_KEY}
+        api_secret: ${LIVEKIT_API_SECRET}
+        redis:
+          address: 127.0.0.1:6379
+    depends_on:
+      - livekit
+      - redis
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    network_mode: host
+    command: server /data --address 127.0.0.1:9000 --console-address 127.0.0.1:9001
+    environment:
+      MINIO_ROOT_USER: ${KOIN_RECORDINGS_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${KOIN_RECORDINGS_SECRET_KEY}
+    volumes:
+      - koin-recordings:/data
+
+  minio-init:
+    image: minio/mc:latest
+    network_mode: host
+    depends_on:
+      - minio
+    entrypoint: ["/bin/sh", "-c"]
+    command: >-
+      until mc alias set koin http://127.0.0.1:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"; do sleep 2; done;
+      mc mb --ignore-existing koin/koin-recordings;
+      mc anonymous set none koin/koin-recordings;
+    environment:
+      MINIO_ROOT_USER: ${KOIN_RECORDINGS_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${KOIN_RECORDINGS_SECRET_KEY}
+    restart: "no"
+
+volumes:
+  koin-livekit-redis:
+  koin-recordings:

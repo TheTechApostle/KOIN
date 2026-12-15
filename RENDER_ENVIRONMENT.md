@@ -56,3 +56,7 @@ GOOGLE_REDIRECT_URI=https://YOUR-KOIN-DOMAIN/google-drive/callback
 Users connect their own account from the host's **Recordings** panel. KOIN requests the `drive.file` scope, which limits access to files created by KOIN. Google OAuth consent-screen publishing/verification requirements depend on the app's audience and deployment status. Keep `SECRET_KEY` stable and private because it signs the OAuth state. OAuth refresh tokens are stored server-side in the KOIN database; protect the database and backups accordingly.
 
 A completed recording is transferred when the host opens the Recordings panel after Egress has finished. If the host has not connected Google Drive, the recording remains in R2. If Drive upload fails, KOIN retains the R2 copy and reports the upload error so it can be retried.
+
+### Spiritual Content Admin
+
+Sign in with a KOIN account whose `users.role` is `admin`, then open `/admin/spiritual-content`. Administrators can create, schedule, publish, edit, unpublish, delete and JSON-import devotional content, quotes, prayers, reflections and Scripture encouragements. No additional environment variables or external service are required.

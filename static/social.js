@@ -64,14 +64,14 @@ function thread(p) {
 }
 
 // ---- posts
-const post = p => `<div class="card p-3 mb-3">
+const post = p => `<div class="card p-3 mb-3" data-post-card="${p.id}" data-body="${esc(p.body)}">
   <div class="d-flex gap-2 align-items-center">${av(p.name, 42, p.photo)}<div>${p.uid ? `<a href="#/profile/${p.uid}" class="fw-semibold text-decoration-none text-dark">${esc(p.name)}</a>` : `<b>Anonymous</b>`}${p.cgrp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/g/${p.cid}" class="text-decoration-none">${esc(p.cgrp)}</a></small>` : ""}${p.grp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/group/${p.gid}" class="text-decoration-none">${esc(p.grp)}</a></small>` : ""}
     <div class="small text-muted"><a href="#/post/${p.id}" class="text-muted text-decoration-none">${ago(p.created)}</a> · ${KIND[p.kind]}${p.urgent ? ' · <span class="text-danger fw-bold"><i class="fa-solid fa-circle-exclamation"></i> Urgent</span>' : ""}</div></div>
-    <div class="dropdown ms-auto"><button class="btn btn-sm text-muted" data-bs-toggle="dropdown" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button><ul class="dropdown-menu dropdown-menu-end">${p.own ? `<li><button class="dropdown-item" data-a="del" data-id="${p.id}"><i class="fa-regular fa-trash-can me-2"></i>Delete post</button></li>` : `<li><button class="dropdown-item" data-s="report" data-k="post" data-id="${p.id}" data-u="${p.uid || 0}" data-n="${esc(p.name)}"><i class="fa-regular fa-flag me-2"></i>Report post</button></li>${p.uid ? `<li><button class="dropdown-item" data-s="mute" data-id="${p.uid}"><i class="fa-regular fa-bell-slash me-2"></i>Mute ${esc(p.name)}</button></li><li><button class="dropdown-item text-danger" data-s="block" data-id="${p.uid}" data-n="${esc(p.name)}"><i class="fa-solid fa-ban me-2"></i>Block ${esc(p.name)}</button></li>` : ""}`}</ul></div></div>
+    <div class="dropdown ms-auto"><button class="btn btn-sm text-muted" data-bs-toggle="dropdown" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button><ul class="dropdown-menu dropdown-menu-end">${p.own ? `<li><button class="dropdown-item" data-a="edit" data-id="${p.id}" data-body="${esc(p.body)}"><i class="fa-regular fa-pen-to-square me-2"></i>Edit post</button></li><li><hr class="dropdown-divider"></li><li><button class="dropdown-item text-danger" data-a="del" data-id="${p.id}"><i class="fa-regular fa-trash-can me-2"></i>Delete post</button></li>` : `<li><button class="dropdown-item" data-s="report" data-k="post" data-id="${p.id}" data-u="${p.uid || 0}" data-n="${esc(p.name)}"><i class="fa-regular fa-flag me-2"></i>Report post</button></li>${p.uid ? `<li><button class="dropdown-item" data-s="mute" data-id="${p.uid}"><i class="fa-regular fa-bell-slash me-2"></i>Mute ${esc(p.name)}</button></li><li><button class="dropdown-item text-danger" data-s="block" data-id="${p.uid}" data-n="${esc(p.name)}"><i class="fa-solid fa-ban me-2"></i>Block ${esc(p.name)}</button></li>` : ""}`}</ul></div></div>
   ${postBody(p)}
-  <div class="small text-muted mb-1"><i class="fa-solid fa-hands-praying"></i> ${p.likes}${p.kind === "prayer" ? ` · <i class="fa-solid fa-dove"></i> ${p.praying} praying` : ""} · ${p.comments.length} comments</div>
+  <div class="small text-muted mb-1"><i class="fa-regular fa-thumbs-up"></i> ${p.likes}${p.kind === "prayer" ? ` · <i class="fa-solid fa-dove"></i> ${p.praying} praying` : ""} · ${p.comments.length} comments</div>
   <div class="d-flex gap-1 border-top pt-1">
-    <button class="act ${p.liked ? "on" : ""}" data-a="like" data-id="${p.id}"><i class="fa-solid fa-hands-praying"></i> Amen</button>
+    <button class="act ${p.liked ? "on" : ""}" data-a="like" data-id="${p.id}"><i class="fa-regular fa-thumbs-up"></i> Like</button>
     ${p.kind === "prayer" ? `<button class="act ${p.mine ? "ok" : ""}" data-a="pray" data-id="${p.id}"><i class="fa-solid fa-dove"></i> ${p.mine ? "Praying" : "I’ll pray"}</button>` : ""}
     <button class="act" data-a="share" data-txt="${esc(p.body)}"><i class="fa-solid fa-share-nodes"></i> Share</button></div>
   ${thread(p)}
@@ -89,19 +89,53 @@ $("#ppost").onclick = async () => {
   $("#ptext").value = ""; $("#pimg").value = ""; loadFeed();
 };
 
+// ---- post editor
+if (!document.getElementById("postEditModal")) document.body.insertAdjacentHTML("beforeend", `
+<div class="modal fade" id="postEditModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 rounded-4 shadow"><div class="modal-header border-0"><div><h5 class="modal-title fw-bold">Edit your post</h5><div class="small text-muted">Update what you shared with the KOIN community.</div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body pt-0"><textarea id="postEditBody" class="form-control rounded-3" rows="7" maxlength="12000" placeholder="Write your post..."></textarea><div id="postEditError" class="small text-danger mt-2"></div></div><div class="modal-footer border-0"><button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary rounded-pill px-4" id="postEditSave"><i class="fa-regular fa-floppy-disk me-1"></i> Save changes</button></div></div></div></div>`);
+let editingPostId = null;
+function openPostEditor(id) {
+  const card = document.querySelector(`[data-post-card="${id}"]`);
+  const body = card?.dataset.body || "";
+  editingPostId = id;
+  $("#postEditBody").value = body;
+  $("#postEditError").textContent = "";
+  bootstrap.Modal.getOrCreateInstance($("#postEditModal")).show();
+}
+$("#postEditSave").onclick = async () => {
+  if (!editingPostId) return;
+  const body = $("#postEditBody").value.trim();
+  if (!body) { $("#postEditError").textContent = "Post content cannot be empty."; return; }
+  const btn = $("#postEditSave"); btn.disabled = true;
+  try {
+    await api(`posts/${editingPostId}`, "PUT", {body});
+    bootstrap.Modal.getInstance($("#postEditModal")).hide();
+    await go(); note("Post updated successfully.");
+  } catch (e) { $("#postEditError").textContent = e.message || "Could not update post."; }
+  finally { btn.disabled = false; }
+};
+
 // ---- clicks
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-a]"); if (!t) return;
   const {a, id, pid} = t.dataset; if (t.tagName === "A") e.preventDefault();
+  if (a === "edit") { openPostEditor(id); return; }
   if (a === "share") { const tx = t.dataset.txt + "\n— shared from KOIN"; if (navigator.share) { navigator.share({text: tx, url: location.origin}).catch(() => {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(tx); return note("Copied. Paste it anywhere to share."); }
   if (a === "gcopy") { const l = t.dataset.link; if (navigator.share) navigator.share({title: t.dataset.name, text: "Join us on KOIN", url: l}).catch(() => {}); else { if (navigator.clipboard) navigator.clipboard.writeText(l); note("Link copied. Paste it to share."); } return; }
   if (a === "reply") { const b = $("#rb" + id); b.classList.toggle("d-none"); if (!b.classList.contains("d-none")) $("#r" + id).focus(); return; }
   if (a === "toggle") { openSet.has(id) ? openSet.delete(id) : openSet.add(id); return go(); }
+  if (a === "more") {
+    const copy = document.getElementById("feed-copy-" + id);
+    if (!copy) return;
+    const expanded = copy.classList.toggle("feed-copy-collapsed") === false;
+    t.setAttribute("aria-expanded", String(expanded));
+    t.innerHTML = expanded ? 'Show less <i class="fa-solid fa-chevron-up ms-1"></i>' : 'Read more <i class="fa-solid fa-chevron-down ms-1"></i>';
+    return;
+  }
   try {
     if (a === "logout") await api("logout", "POST");
     else if (a === "like") await api(`posts/${id}/like`, "POST");
     else if (a === "pray") await api(`posts/${id}/pray`, "POST");
-    else if (a === "del") await api(`posts/${id}`, "DELETE");
+    else if (a === "del") { if (!confirm("Delete this post? This cannot be undone.")) return; await api(`posts/${id}`, "DELETE"); }
     else if (a === "cm") await api(`posts/${id}/comments`, "POST", {body: $("#c" + id).value});
     else if (a === "rp") { await api(`posts/${pid}/comments`, "POST", {body: $("#r" + id).value, parent: id}); openSet.add("c" + id); }
     else if (a === "delc") await api("comments/" + id, "DELETE");

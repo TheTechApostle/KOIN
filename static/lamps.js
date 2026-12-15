@@ -11,7 +11,12 @@ const LIM = {image: 8e6, video: 25e6, audio: 10e6};
 
 function postBody(p) {
   const plain = !p.image && !p.video && !p.audio, css = p.bg && plain ? blendCss(p.bg) : "";
-  return (css ? `<div class="cbpost" style="background:${css};color:${blendInk(p.bg)}"><div>${rich(p.body)}</div></div>` : p.body ? `<p class="my-2" style="white-space:pre-wrap">${rich(p.body)}</p>` : "") +
+  const longText = (p.body || "").length > 420;
+  const bodyHtml = css
+    ? `<div class="cbpost" style="background:${css};color:${blendInk(p.bg)}"><div>${rich(p.body)}</div></div>`
+    : p.body ? `<div class="feed-post-copy ${longText ? "feed-copy-collapsed" : ""}" ${longText ? `id="feed-copy-${p.id}"` : ""}>${rich(p.body)}</div>` : "";
+  const more = longText && !css ? `<button type="button" class="feed-more" data-a="more" data-id="${p.id}" aria-expanded="false" aria-controls="feed-copy-${p.id}">Read more <i class="fa-solid fa-chevron-down ms-1"></i></button>` : "";
+  return bodyHtml + more +
     (p.image ? `<img src="${esc(p.image)}" class="post-img rounded-4 mb-2" alt="">` : "") +
     (p.video ? `<video class="post-img rounded-4 mb-2 bg-dark" src="${esc(p.video)}" controls playsinline preload="metadata"></video>` : "") +
     (p.audio ? `<div class="audcard mb-2"><i class="fa-solid fa-music"></i><audio src="${esc(p.audio)}" controls preload="none"></audio></div>` : "");

@@ -157,3 +157,28 @@ Production security: set a long random `SECRET_KEY` in Render so signed email ac
 ### User-owned Google Drive for meeting recordings
 
 Hosts can connect Google Drive from the meeting **Recordings** panel. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` in Render and enable Google Drive API for the OAuth project. LiveKit still records temporarily to the configured R2 bucket; after Egress completes and the host opens recording history, KOIN uploads the MP4 to that host's Drive. Only after Google confirms the upload does KOIN remove the temporary R2 object. See `RENDER_ENVIRONMENT.md` for setup instructions.
+
+## Spiritual Growth features
+
+This build adds a **Spiritual Growth** area (`#/growth`) with:
+
+- Daily rotating Scripture devotional, reflection and short prayer (displayed in KOIN only; no WhatsApp sending or scheduling is enabled).
+- Private prayer journal with answered-prayer tracking and owner-only edit/delete endpoints.
+- Community prayer wall with optional anonymous posting and “I’m praying” support.
+- 7-day prayer plan and 21-day Gospel of John reading plan with per-user progress.
+- Prayer-partner invitations by KOIN handle, with recipient acceptance.
+- Links to the existing Bible reader and existing church pages (which already contain church events and sermon/audio resources).
+
+The new tables are created by the existing startup schema initialization. Existing tables and user records are not intentionally rewritten. Back up your database before deployment as a standard precaution.
+
+No WhatsApp API, phone-number collection, or outbound messaging is part of this feature set.
+
+## 365-day devotional library
+
+KOIN now includes `data/devotionals_365.json`, a date-based devotional library with 365 entries. The spiritual-growth API seeds the `devotional_library` table automatically when a user opens the Spiritual Growth home for the first time. Existing devotional and spiritual-growth tables are preserved; the new tables are created through the existing schema initialization.
+
+The daily devotional includes a Scripture reference, reflection, practical application, meditation questions and prayer. The devotional archive can navigate to previous dates, and signed-in users can mark each day's devotional as completed. Scripture references are shown with a prompt to read the passage in the user's chosen Bible translation; verse text is not duplicated in this library.
+
+## Spiritual Content Admin
+
+KOIN administrators can manage devotionals, powerful quotes, prayers, reflections and Scripture encouragements at `/admin/spiritual-content`. The page is restricted to accounts with `users.role='admin'`. Create entries individually, schedule publication dates, publish/unpublish, edit/delete, or bulk-import up to 500 entries using JSON. Published quotes, prayers, reflections and Scripture encouragements can appear as a daily featured item in the Spiritual Growth home. The content is stored in the existing SQLite database; schema creation is automatic at startup.

@@ -9,3 +9,4 @@ google-auth-oauthlib
 google-api-python-client 
 google-auth-httplib2
 boto3
+bleach>=6.1.0

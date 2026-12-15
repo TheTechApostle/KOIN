@@ -63,6 +63,7 @@
     <a class="ib d-none d-md-flex" data-v="live" href="#/live" title="Live"><i class="fa-solid fa-video"></i></a>
     <a class="ib d-none d-md-flex" data-v="war" href="#/war" title="War room"><i class="fa-solid fa-shield-halved"></i></a>
     <a class="ib d-none d-md-flex" data-v="bible" href="#/bible" title="Bible"><i class="fa-solid fa-book-bible"></i></a>
+    <a class="ib d-none d-md-flex" data-v="growth" href="#/growth" title="Spiritual growth"><i class="fa-solid fa-seedling"></i></a>
     <a class="ib d-none d-md-flex" data-v="churches" href="#/churches" title="Churches"><i class="fa-solid fa-church"></i></a>
     <a class="ib" data-v="messages" href="#/messages" title="Messages"><i class="fa-solid fa-comment-dots"></i><span class="bdg d-none" id="bm"></span></a>
     <a class="ib d-none d-md-flex" data-v="alerts" href="#/alerts" title="Notifications"><i class="fa-solid fa-bell"></i><span class="bdg d-none" id="ba"></span></a>
@@ -117,6 +118,7 @@
       <div class="d-flex gap-2 mb-2 flex-wrap"><button class="btn btn-light" id="prev"><i class="fa-solid fa-chevron-left"></i></button><button class="btn btn-mcw" id="play"><i class="fa-solid fa-play me-1"></i> Play</button><button class="btn btn-light" id="stop"><i class="fa-solid fa-stop"></i></button><button class="btn btn-light" id="next"><i class="fa-solid fa-chevron-right"></i></button>
         <label id="bedwrap" class="d-none small ms-auto align-self-center"><input type="checkbox" id="bedon"> Soft music</label><select id="rate" class="form-select w-auto ms-2"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></div>
       <h5 id="bh"></h5><div id="btxt"></div><small class="text-muted" id="bstat"></small></div></div>
+    <div class="view d-none" id="v-growth"><div id="spiritual-app"></div></div>
     <div class="view d-none" id="v-churches">
       <div class="card p-3 mb-3"><div class="d-flex gap-2"><div class="position-relative flex-grow-1"><i class="fa-solid fa-magnifying-glass sicon"></i><input id="csearch" class="form-control search" placeholder="Search by city or church name"></div><button class="btn btn-mcw" id="near"><i class="fa-solid fa-location-crosshairs me-1"></i> Near me</button></div></div>
       <div id="clist"></div>
@@ -167,6 +169,7 @@
       <a class="tile" href="#/groups"><i class="fa-solid fa-users"></i>Groups</a>
       <a class="tile" href="#/war"><i class="fa-solid fa-shield-halved"></i>War room</a>
       <a class="tile" href="#/bible"><i class="fa-solid fa-book-bible"></i>Bible</a>
+      <a class="tile" href="#/growth"><i class="fa-solid fa-seedling"></i>Spiritual growth</a>
       <a class="tile" href="#/churches"><i class="fa-solid fa-church"></i>Churches</a>
       <a class="tile" href="#/messages"><i class="fa-solid fa-comment-dots"></i>Messages<b class="bdg d-none" id="bm2"></b></a>
       <a class="tile" href="#/settings"><i class="fa-solid fa-gear"></i>Settings</a>
@@ -190,5 +193,6 @@
 <script src="{{ url_for('static', filename='church.js') }}"></script>
 <script src="{{ url_for('static', filename='presence.js') }}"></script>
 <script src="{{ url_for('static', filename='ticker.js') }}"></script>
+<script src="{{ url_for('static', filename='spiritual.js') }}"></script>
 </body>
 </html>
