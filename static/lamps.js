@@ -14,7 +14,9 @@ function postBody(p) {
   const rawBody = p.body || "";
   const isDevotional = rawBody.startsWith("[[KOIN_DEVOTIONAL]]\n");
   const devotionalParts = isDevotional ? rawBody.slice("[[KOIN_DEVOTIONAL]]\n".length).split("\n\n") : [];
-  const devotionalHtml = isDevotional ? `<div class="koin-devotional-feed"><strong class="koin-devotional-title">${esc(devotionalParts[0] || "")}</strong>${devotionalParts[1] ? `<span class="koin-devotional-reference">${esc(devotionalParts[1])}</span>` : ""}${devotionalParts.slice(2).map(part => `<p>${esc(part)}</p>`).join("")}</div>` : "";
+  // Scripture references keep "1 Corinthians 15:51-58" together but may wrap after , or ; so they can never run off the right edge.
+  const refHtml = r => esc(r).replace(/ /g, "\u00a0").replace(/([,;])\u00a0/g, "$1 <wbr>");
+  const devotionalHtml = isDevotional ? `<div class="koin-devotional-feed"><span class="koin-devotional-kicker"><i class="fa-solid fa-book-open"></i> Daily devotional</span><strong class="koin-devotional-title">${esc(devotionalParts[0] || "")}</strong>${devotionalParts[1] ? `<span class="koin-devotional-reference"><i class="fa-solid fa-book-bible"></i><span>${refHtml(devotionalParts[1])}</span></span>` : ""}${devotionalParts.slice(2).map(part => `<p>${esc(part)}</p>`).join("")}</div>` : "";
   const displayBody = isDevotional ? devotionalParts.join("\n\n") : rawBody;
   const longText = displayBody.length > 420;
   const bodyHtml = css

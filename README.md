@@ -182,3 +182,10 @@ The daily devotional includes a Scripture reference, reflection, practical appli
 ## Spiritual Content Admin
 
 KOIN administrators can manage devotionals, powerful quotes, prayers, reflections and Scripture encouragements at `/admin/spiritual-content`. The page is restricted to accounts with `users.role='admin'`. Create entries individually, schedule publication dates, publish/unpublish, edit/delete, or bulk-import up to 500 entries using JSON. Published quotes, prayers, reflections and Scripture encouragements can appear as a daily featured item in the Spiritual Growth home. The content is stored in the existing SQLite database; schema creation is automatic at startup.
+
+## v16: solid redesign (theme.css)
+- New design layer `static/theme.css` (loaded after style.css): midnight navy, ivory surfaces, restrained gold, consistent radii and shadows. Old rules stay underneath, so nothing the app relies on is removed.
+- **Mobile pop-up sheet:** the right column (People you may know, Trending topics, Online now) used to be hidden below 992px. It is now a "Discover" bottom sheet opened from a pill on the Home feed or the More menu. Swipe down, tap the dimmed area, press Esc or tap X to close. Toasts sit above the bottom bar on phones, and dialogs open as bottom sheets, so nothing is clipped on the right edge.
+- **Devotional:** the Home-feed devotional card has its own look (gold rule, "Daily devotional" label, serif title). The scripture reference no longer uses `nowrap`; it keeps "1 Corinthians 15:51-58" together and may wrap only after a comma or semicolon. The Grow in faith page is a reading layout with a day-of-365 progress bar, scripture, reflection, practice, meditation, prayer, stats and segmented tabs.
+- **Churches:** new list rows (logo, verified tick, denomination, address, times, distance, Details/Join), a taller cover with overlay, a wrapping action row, a sticky tab bar and refined Next-gathering, programs and events cards. Default church colour is now indigo.
+

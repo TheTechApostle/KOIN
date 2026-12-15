@@ -64,7 +64,7 @@ function thread(p) {
 }
 
 // ---- posts
-const post = p => `<div class="card p-3 mb-3" data-post-card="${p.id}" data-body="${esc(p.body)}">
+const post = p => `<div class="card p-3 mb-3 ${(p.body || "").startsWith("[[KOIN_DEVOTIONAL]]") ? "post-devotional" : ""}" data-post-card="${p.id}" data-body="${esc(p.body)}">
   <div class="d-flex gap-2 align-items-center">${av(p.name, 42, p.photo)}<div>${p.uid ? `<a href="#/profile/${p.uid}" class="fw-semibold text-decoration-none text-dark">${esc(p.name)}</a>` : `<b>Anonymous</b>`}${p.cgrp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/g/${p.cid}" class="text-decoration-none">${esc(p.cgrp)}</a></small>` : ""}${p.grp ? ` <small class="text-muted"><i class="fa-solid fa-caret-right"></i> <a href="#/group/${p.gid}" class="text-decoration-none">${esc(p.grp)}</a></small>` : ""}
     <div class="small text-muted"><a href="#/post/${p.id}" class="text-muted text-decoration-none">${ago(p.created)}</a> · ${KIND[p.kind]}${p.urgent ? ' · <span class="text-danger fw-bold"><i class="fa-solid fa-circle-exclamation"></i> Urgent</span>' : ""}</div></div>
     <div class="dropdown ms-auto"><button class="btn btn-sm text-muted" data-bs-toggle="dropdown" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button><ul class="dropdown-menu dropdown-menu-end">${p.own ? `<li><button class="dropdown-item" data-a="edit" data-id="${p.id}" data-body="${esc(p.body)}"><i class="fa-regular fa-pen-to-square me-2"></i>Edit post</button></li><li><hr class="dropdown-divider"></li><li><button class="dropdown-item text-danger" data-a="del" data-id="${p.id}"><i class="fa-regular fa-trash-can me-2"></i>Delete post</button></li>` : `<li><button class="dropdown-item" data-s="report" data-k="post" data-id="${p.id}" data-u="${p.uid || 0}" data-n="${esc(p.name)}"><i class="fa-regular fa-flag me-2"></i>Report post</button></li>${p.uid ? `<li><button class="dropdown-item" data-s="mute" data-id="${p.uid}"><i class="fa-regular fa-bell-slash me-2"></i>Mute ${esc(p.name)}</button></li><li><button class="dropdown-item text-danger" data-s="block" data-id="${p.uid}" data-n="${esc(p.name)}"><i class="fa-solid fa-ban me-2"></i>Block ${esc(p.name)}</button></li>` : ""}`}</ul></div></div>
@@ -225,11 +225,11 @@ async function alerts() {
 async function churches() {
   let cs = await api("churches?q=" + encodeURIComponent($("#csearch").value));
   if (pos) { cs.forEach(c => c.d = c.lat != null ? km(pos.lat, pos.lng, c.lat, c.lng) : 1e9); cs.sort((a, b) => a.d - b.d); }
-  $("#clist").innerHTML = cs.map(c => `<div class="card p-3 mb-2 d-flex flex-row gap-3 align-items-center">${c.logo ? `<img src="${esc(c.logo)}" alt="" style="width:54px;height:54px;border-radius:16px;object-fit:cover;flex:none">` : '<div class="cicon"><i class="fa-solid fa-church"></i></div>'}
-    <div class="flex-grow-1"><a href="#/group/${c.id}" class="fw-bold text-decoration-none text-dark">${esc(c.name)}</a>${c.verified ? ' <i class="fa-solid fa-circle-check text-primary small" title="Verified"></i>' : ""}${c.denom ? `<span class="chip ms-2">${esc(c.denom)}</span>` : ""}
-    <div class="small text-muted"><i class="fa-solid fa-location-dot"></i> ${esc([c.address, c.city].filter(Boolean).join(", "))}${pos && c.d < 1e9 ? ` · <b>${c.d < 10 ? c.d.toFixed(1) : Math.round(c.d)} km away</b>` : ""}</div>
-    <div class="small"><i class="fa-regular fa-clock"></i> ${esc(c.tagline || c.times || "")}</div></div>
-    <div class="d-grid gap-1"><a class="btn btn-sm btn-light" href="#/group/${c.id}">Details</a><button class="btn btn-sm ${c.joined ? "btn-light" : "btn-mcw"}" data-a="join" data-id="${c.id}">${c.joined ? "Joined" : "Join"}</button></div></div>`).join("") || '<p class="text-muted text-center py-4">No churches found. Add yours below.</p>';
+  $("#clist").innerHTML = cs.map(c => `<article class="chrow"><a class="chrow-logo" href="#/group/${c.id}" aria-label="${esc(c.name)}">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : '<i class="fa-solid fa-church"></i>'}</a>
+    <div><a href="#/group/${c.id}" class="chrow-name">${esc(c.name)}</a>${c.verified ? ' <i class="fa-solid fa-circle-check text-primary small" title="Verified"></i>' : ""}
+    <div class="chrow-meta">${c.denom ? `<span class="chip">${esc(c.denom)}</span>` : ""}<span><i class="fa-solid fa-location-dot"></i> ${esc([c.address, c.city].filter(Boolean).join(", "))}</span>${pos && c.d < 1e9 ? `<b class="text-body">${c.d < 10 ? c.d.toFixed(1) : Math.round(c.d)} km away</b>` : ""}</div>
+    ${c.tagline || c.times ? `<div class="chrow-times"><i class="fa-regular fa-clock"></i>${esc(c.tagline || c.times || "")}</div>` : ""}</div>
+    <div class="chrow-act"><a class="btn btn-sm btn-light" href="#/group/${c.id}">Details</a><button class="btn btn-sm ${c.joined ? "btn-light" : "btn-mcw"}" data-a="join" data-id="${c.id}">${c.joined ? '<i class="fa-solid fa-check me-1"></i>Joined' : "Join"}</button></div></article>`).join("") || '<p class="text-muted text-center py-4">No churches found. Add yours below.</p>';
 }
 $("#csearch").oninput = churches;
 $("#near").onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => { pos = {lat: p.coords.latitude, lng: p.coords.longitude}; churches(); }, () => note("Allow location access to sort by distance.")) : note("Location is not supported on this device.");
@@ -359,6 +359,7 @@ async function go() {
   const [v, a] = (location.hash.slice(2) || "feed").split("/"), vv = v === "group" || v === "g" ? "feed" : v === "tag" ? "post" : v === "u" ? "profile" : v;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "v-" + vv));
   document.querySelectorAll(".ib,#bnav a").forEach(x => x.classList.toggle("on", x.dataset.v === vv));
+  { const dp = $(".discpill"); if (dp) dp.classList.toggle("d-none", v !== "feed"); }
   { const t = $("#vticker"); if (t) { t.classList.toggle("d-none", v !== "feed"); if (v === "feed" && window.verseLayout) verseLayout(); } }
   curGroup = null; curCommunity = null; $("#ghead").innerHTML = ""; $("#ftabs").classList.remove("d-none"); $("#composer").classList.remove("d-none"); $("#feed").classList.remove("d-none");
   if (v === "group") { curGroup = await api("churches/" + a); $("#ftabs").classList.add("d-none"); scope = "all"; kindF = ""; churchOpen(a); }

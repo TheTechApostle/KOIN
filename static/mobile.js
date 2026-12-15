@@ -27,3 +27,13 @@ addEventListener("appinstalled", () => tile.classList.add("d-none"));
 addEventListener("offline", () => note("You’re offline. Some things won’t load."));
 addEventListener("online", () => note("You’re back online."));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+// ---- right column as a pop-up "Discover" sheet on phones and tablets (it used to be hidden)
+const discSet = on => document.body.classList.toggle("disc-open", on);
+document.addEventListener("click", e => { const t = e.target.closest("[data-disc]"); if (t) discSet(t.dataset.disc === "open"); });
+addEventListener("hashchange", () => discSet(false));
+addEventListener("keydown", e => { if (e.key === "Escape") discSet(false); });
+const rc = $("#rightcol"); if (rc) { let y0 = null; rc.addEventListener("touchstart", e => { y0 = rc.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive: true}); rc.addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) discSet(false); y0 = null; }); }
+// sticky offsets follow the real top-bar height
+const tbh = () => { const t = $(".topbar"); if (t) document.documentElement.style.setProperty("--tbh", t.offsetHeight + "px"); };
+tbh(); addEventListener("resize", tbh); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tbh);

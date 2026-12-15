@@ -2,7 +2,7 @@
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const PKIND = {service: ["fa-church", "Service"], prayer: ["fa-hands-praying", "Prayer"], study: ["fa-book-bible", "Bible study"], youth: ["fa-bolt", "Youth"], kids: ["fa-child", "Children"], outreach: ["fa-hand-holding-heart", "Outreach"], other: ["fa-calendar-day", "Gathering"]};
 const SOCIAL = {facebook: "fa-facebook-f", instagram: "fa-instagram", youtube: "fa-youtube", x: "fa-x-twitter", tiktok: "fa-tiktok", whatsapp: "fa-whatsapp"};
-const CHCOLORS = ["#6d3fd0", "#0f766e", "#1d4ed8", "#be123c", "#b7791f", "#334155", "#7c3aed", "#047857"];
+const CHCOLORS = ["#4b34a8", "#0f766e", "#1d4ed8", "#be123c", "#b7791f", "#334155", "#7c3aed", "#047857"];
 const tm = t => new Date(2000, 0, 1, +t.slice(0, 2), +t.slice(3)).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
 const endTime = (t, m) => { const x = +t.slice(0, 2) * 60 + +t.slice(3) + m; return tm(String(Math.floor(x / 60) % 24).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0")); };
 const atUtc = s => new Date(s.replace(" ", "T") + ":00Z");
@@ -60,14 +60,14 @@ const ctabs = {
 
 async function churchOpen(id) {
   const d = await api("church/" + id); if (!CP || CP.church.id !== d.church.id) ctab = "home"; CP = d;
-  const c = d.church, col = /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#6d3fd0";
+  const c = d.church, col = /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#4b34a8";
   const tabs = [["home", "fa-house", "Home"], ["programs", "fa-calendar-week", "Programs", d.programs.length], ["events", "fa-calendar-days", "Events", d.events.length], ["sermons", "fa-microphone-lines", "Sermons", d.sermons.length], ["gallery", "fa-images", "Gallery", d.photos.length], ["team", "fa-people-group", "Team", d.team.length], ["posts", "fa-comments", "Posts"]]
     .filter(t => t[3] === undefined || t[3] || d.can_edit);
-  $("#ghead").innerHTML = `<div class="chpage" style="--ch:${col}"><div class="card mb-3 overflow-hidden"><div class="chcover" style="${c.cover ? `background-image:url('${esc(c.cover)}')` : `background:linear-gradient(135deg,${col},#24115c)`}"></div>
+  $("#ghead").innerHTML = `<div class="chpage" style="--ch:${col}"><div class="card mb-3 overflow-hidden"><div class="chcover" style="${c.cover ? `background-image:url('${esc(c.cover)}')` : `background:linear-gradient(135deg,${col},#140f33)`}"></div>
     <div class="p-3 pt-0"><div class="d-flex align-items-end gap-3 chhead"><div class="chlogo">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : '<i class="fa-solid fa-church"></i>'}</div>
       <div class="flex-grow-1 pb-1" style="min-width:0"><h4 class="mb-0 brandfont">${esc(c.name)} ${c.verified ? '<i class="fa-solid fa-circle-check text-primary fs-6" title="Verified church"></i>' : ""}</h4><div class="small text-muted">${esc(c.tagline || "")}</div></div></div>
       <div class="mt-2">${c.denom ? `<span class="chip">${esc(c.denom)}</span>` : ""}<span class="chip"><i class="fa-solid fa-location-dot"></i> ${esc(c.city || "")}</span><span class="chip"><i class="fa-solid fa-users"></i> ${d.n} members</span></div>
-      <div class="d-flex flex-wrap gap-2 mt-3"><button class="btn ${d.joined ? "btn-light" : "btn-ch"}" data-a="join" data-id="${c.id}">${d.joined ? '<i class="fa-solid fa-check me-1"></i>Joined' : '<i class="fa-solid fa-plus me-1"></i>Join'}</button>
+      <div class="chactions"><button class="btn ${d.joined ? "btn-light" : "btn-ch"}" data-a="join" data-id="${c.id}">${d.joined ? '<i class="fa-solid fa-check me-1"></i>Joined' : '<i class="fa-solid fa-plus me-1"></i>Join'}</button>
         <a class="btn btn-light" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQ(c))}"><i class="fa-solid fa-route me-1"></i>Directions</a>
         ${c.phone ? `<a class="btn btn-light" href="tel:${esc(c.phone)}"><i class="fa-solid fa-phone"></i></a>` : ""}
         <button class="btn btn-light" data-a="gcopy" data-link="${esc(location.origin + "/#/group/" + c.id)}" data-name="${esc(c.name)}" aria-label="Share"><i class="fa-solid fa-share-nodes"></i></button>
@@ -95,13 +95,13 @@ const STUDIO_ID = () => CP && CP.church.id;
 async function studioPage(id) {
   const d = await api("church/" + id), box = $("#v-cstudio"); CP = d;
   if (!d.can_edit) return box.innerHTML = '<div class="card p-4 text-center">Only this church’s team can edit this page.</div>';
-  const c = d.church, s = c.social || {}, tz = c.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, col = c.color || "#6d3fd0";
+  const c = d.church, s = c.social || {}, tz = c.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, col = c.color || "#4b34a8";
   const fi = (k, label, v, o = {}) => `<div class="mb-2"><label class="small text-muted">${label}</label><input class="form-control" id="s_${k}" type="${o.type || "text"}" value="${esc(v || "")}" placeholder="${o.ph || ""}" maxlength="${o.max || 200}"></div>`;
   const ta = (k, label, v, rows, max) => `<div class="mb-2"><label class="small text-muted">${label}</label><textarea class="form-control" id="s_${k}" rows="${rows}" maxlength="${max}">${esc(v || "")}</textarea></div>`;
   const card = (title, icon, body) => `<div class="card p-3 mb-3"><h6 class="mb-3"><i class="fa-solid ${icon} me-2 text-primary"></i>${title}</h6>${body}</div>`;
   const del = (act, id) => `<button class="btn btn-sm btn-light text-danger" data-cs="${act}" data-id="${id}" aria-label="Delete"><i class="fa-regular fa-trash-can"></i></button>`;
   box.innerHTML = `<div class="d-flex align-items-center gap-2 mb-3"><a href="#/group/${id}" class="btn btn-light btn-sm"><i class="fa-solid fa-chevron-left me-1"></i>View page</a><h5 class="brandfont mb-0 flex-grow-1">Church Studio</h5></div>
-  ${card("Branding", "fa-palette", `<div class="cvprev mb-2" style="${c.cover ? `background-image:url('${esc(c.cover)}');background-size:cover;background-position:center` : `background:linear-gradient(135deg,${col},#24115c)`}"></div>
+  ${card("Branding", "fa-palette", `<div class="cvprev mb-2" style="${c.cover ? `background-image:url('${esc(c.cover)}');background-size:cover;background-position:center` : `background:linear-gradient(135deg,${col},#140f33)`}"></div>
     <div class="d-flex gap-2 flex-wrap align-items-center mb-3"><label class="btn btn-light btn-sm mb-0"><i class="fa-regular fa-image me-1"></i>Cover photo<input type="file" accept="image/*" hidden data-csf="cover"></label>
       <label class="btn btn-light btn-sm mb-0"><i class="fa-solid fa-church me-1"></i>Logo<input type="file" accept="image/*" hidden data-csf="logo"></label>${c.logo ? `<img src="${esc(c.logo)}" width="36" height="36" style="border-radius:10px;object-fit:cover" alt="">` : ""}
       ${c.cover || c.logo ? `<button class="btn btn-sm btn-light text-danger" data-cs="rmimg" data-id="${c.cover ? "cover" : "logo"}">Remove ${c.cover ? "cover" : "logo"}</button>` : ""}</div>
