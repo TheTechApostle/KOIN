@@ -167,6 +167,10 @@ def week():
 @app.get("/api/bible/books")
 def books(): return jsonify([{"name": n, "chapters": c} for n, c in BOOKS])
 
+@app.get("/api/bible/languages")
+def bible_languages():
+    return jsonify({r["lang"]: r["n"] for r in db().execute("select lang, count(*) n from verses group by lang").fetchall()})
+
 @app.get("/api/bible/<book>/<int:ch>")
 def chapter(book, ch):
     rows = db().execute("select verse,text from verses where book=? and chapter=? and lang=? order by verse",

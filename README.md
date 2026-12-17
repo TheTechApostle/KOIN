@@ -193,3 +193,22 @@ KOIN administrators can manage devotionals, powerful quotes, prayers, reflection
 - **Mobile menus fix:** on phones the profile menu (and post "…" menus) are bottom sheets over a dimming backdrop. The backdrop used to sit above the top bar / post card that holds the menu, so it swallowed every tap and just closed the menu. The container of an open menu is now lifted above the backdrop (theme.css, `body.dd-open …:has(.dropdown-menu.show)`).
 - **Chat upgrade (static/chat.js, calls.py):** emoji picker (Smileys / Faith / Hearts / Hands / Life + recent), big emoji-only messages, **voice notes** (tap the mic, up to 2 min, stored with `media.save`, new columns `messages.kind/audio/secs`), and **1-to-1 voice calls** (Call button in a chat; ringing, incoming-call banner, mute, hang up, call log line in the chat). Calls use the same LiveKit settings as KOIN Meet (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`); without them the Call button says calls are not set up. You can call friends, or people who have messaged you. Incoming calls ring while KOIN is open in a browser tab (no background push yet). Microphone access needs HTTPS in production. Chat now loads only new messages (`/api/messages/<id>?after=`) and refreshes every 4s.
 
+## Bible translations (what is loaded, and under what terms)
+| Code | Translation | Verses | Terms |
+| --- | --- | --- | --- |
+| en | King James Version | 31,103 | Public domain |
+| es | Santa Biblia, Reina-Valera 1909 | 30,954 | Public domain |
+| sw | Biblica® Open Kiswahili Contemporary Version | 30,967 | CC BY-SA 4.0, credit Biblica |
+| ig | Biblica® Open Igbo Contemporary Bible (ig_biuo.json) | 31,103 | CC BY-SA 4.0, credit Biblica (please confirm for your copy) |
+| ha | Biblica® Open Hausa Contemporary Bible (ha_bsrk.json) | 31,087 | CC BY-SA 4.0, credit Biblica (please confirm for your copy) |
+| fr | La Bible de l’Épée (fr_apee.json) | 30,975 | Terms of this edition not confirmed; see note below |
+| yo | Yoruba Bible Crowther Version (Bibeli Mimọ) | 31,103 | © The Bible Society of Nigeria, 2012 (per the file header). Make sure you hold permission |
+| pcm | Naija Pidgin | not loaded | see below |
+
+The reader shows the credit under each chapter and marks languages with no Bible loaded as "(coming soon)".
+Spanish and Swahili came from the eBible-based BibleNLP corpus (`corpus/spa-spaRV1909.txt`, `corpus/swh-swhonen.txt` with `metadata/vref.txt`).
+
+**Adding Nigerian Pidgin.** The only complete edition is Wycliffe's *Holy Bible Nigerian Pidgin English* (2019), released under CC BY-NC-ND 4.0: credit Wycliffe, non-commercial use only, text must not be altered. Download `pcm_vpl.zip` from https://ebible.org/pcm/ , unzip it, then run `python import_bible.py pcm pcm_vpl.txt`. The credit line is already built in. Any other language works the same way: `python import_bible.py LANG file.txt` (or add `--vref vref.txt` for a verse-per-line file).
+
+**Note on French.** The loaded text is *La Bible de l’Épée*, a doctrinally Reformed edition (its John 3:16 says "ceux qu’il a disposés" where most French Bibles say "le monde"). A mainstream public-domain alternative is Louis Segond 1910; load it with `import_bible.py fr file --vref vref.txt` if you prefer.
+

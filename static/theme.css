@@ -272,6 +272,7 @@ body.dd-open .topbar:has(.dropdown-menu.show),body.dd-open .card:has(.dropdown-m
 @keyframes inpop{from{transform:translateY(-30px);opacity:0}}
 @media(max-width:767.98px){#tm{height:calc(100dvh - 330px);min-height:220px}.chatcard.pk #tm{height:calc(100dvh - 610px);min-height:90px}.callbtns{margin-top:56px}}
 
+.bcredit{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 /* ---------- phones */
 @media(max-width:767.98px){
   :root{--tbh:56px}

@@ -9,7 +9,7 @@ async function api(p, m = "GET", b) {
 function note(t) { const m = $("#msg"); m.textContent = t; m.classList.remove("d-none"); setTimeout(() => m.classList.add("d-none"), 4000); }
 
 // ---- voice
-const VC = {en: "en-US", pcm: "en-NG", yo: "yo-NG", ig: "ig-NG", ha: "ha-NG", sw: "sw-KE", es: "es-ES"};
+const VC = {en: "en-US", pcm: "en-NG", yo: "yo-NG", ig: "ig-NG", ha: "ha-NG", sw: "sw-KE", es: "es-ES", fr: "fr-FR"};
 const tts = "speechSynthesis" in window;
 function speak(text, lang, stat, o = {}) {
   if (!tts) { stat.textContent = "Audio is not supported in this browser."; return; }
@@ -41,8 +41,22 @@ async function read() {
   $("#verse").innerHTML = opts([[0, "All verses"]].concat(verses.map(v => [v.verse, "Verse " + v.verse])), 0);
   $("#bh").textContent = books[bi].name + " " + ch;
   $("#btxt").innerHTML = verses.length ? verses.map((v, i) => `<p class="vl" id="v${i}"><b>${v.verse}</b>${esc(v.text)}</p>`).join("")
-    : '<p class="text-muted">This chapter isn’t loaded in this language yet. Import it with seed.py (see data/README.txt).</p>';
+    : '<p class="text-muted">This chapter isn’t loaded in this language yet. Import it with import_bible.py (see README).</p>';
+  const cr = BCREDIT[$("#lang").value]; $("#bcredit").textContent = verses.length && cr ? cr : "";
 }
+// who made each translation (shown under the text) – keep in step with README "Bible translations"
+const BCREDIT = {
+  en: "King James Version (public domain).",
+  es: "Santa Biblia, Reina-Valera 1909 (public domain).",
+  sw: "Biblica® Open Kiswahili Contemporary Version © Biblica, Inc. Licensed CC BY-SA 4.0.",
+  ha: "Biblica® Open Hausa Contemporary Bible © Biblica, Inc. Licensed CC BY-SA 4.0.",
+  ig: "Biblica® Open Igbo Contemporary Bible © Biblica, Inc. Licensed CC BY-SA 4.0.",
+  fr: "La Bible de l’Épée.",
+  yo: "Yoruba Bible Crowther Version (Bibeli Mimọ) © The Bible Society of Nigeria, 2012.",
+  pcm: "Holy Bible Nigerian Pidgin English © 2019 Wycliffe Bible Translators, Inc. Licensed CC BY-NC-ND 4.0."
+};
+// languages without a real Bible loaded yet are shown as "coming soon" instead of opening an empty page
+fetch("/api/bible/languages").then(r => r.json()).then(n => document.querySelectorAll("#lang option").forEach(o => { if ((n[o.value] || 0) < 1000) { o.disabled = true; if (!o.textContent.includes("coming soon")) o.textContent += " (coming soon)"; } })).catch(() => {});
 $("#book").onchange = e => { bi = +e.target.value; ch = 1; read(); };
 $("#chap").onchange = e => { ch = +e.target.value; read(); };
 $("#lang").onchange = read;
