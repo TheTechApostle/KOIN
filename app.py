@@ -6,7 +6,7 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"), overrid
 
 import json, re, sqlite3, datetime, unicodedata, uuid, threading
 import mailer, engagement
-import social, voice, live, community, warroom, lamps, media, tags, safety, church, presence, meet, spiritual
+import social, voice, live, community, warroom, lamps, media, tags, safety, church, presence, meet, spiritual, calls
 from flask import Flask, g, jsonify, request, session, render_template, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -79,9 +79,10 @@ def make_handle(con, name):
     return h
 
 def init():
-    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + engagement.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA + church.SCHEMA + meet.SCHEMA + spiritual.SCHEMA)
+    c = sqlite3.connect(DB); c.executescript(SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + engagement.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA + church.SCHEMA + meet.SCHEMA + calls.SCHEMA + spiritual.SCHEMA)
     # upgrade older databases in place (adds columns introduced in later versions)
     for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text", "role": "text default 'user'", "status": "text default 'active'", "until": "text", "terms_at": "text", "last_seen": "text", "show_online": "int default 1"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text", "hidden": "int default 0"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int", "invite_token": "text", "recording": "text default 'off'"},
+                        "messages": {"kind": "text default 'text'", "audio": "text", "secs": "int"},
                         "spiritual_content": {"feed_post_id": "int", "share_to_feed": "int default 0"},
                         "churches": {"lat": "real", "lng": "real", "phone": "text", "website": "text", "about": "text", "denom": "text", "owner_id": "int", "tagline": "text", "logo": "text", "cover": "text", "color": "text", "mission": "text", "welcome": "text", "email": "text", "tz": "text", "social": "text", "give_url": "text", "verified": "int default 0", "announcement": "text", "languages": "text"}}.items():
         have = {r[1] for r in c.execute(f"pragma table_info({table})")}
@@ -183,6 +184,7 @@ lamps.register(app, db, me, err, now)
 tags.register(app, db, me, err, now)
 safety.register(app, db, me, err, now)
 church.register(app, db, me, err, now)
+calls.register(app, db, me, err, now)
 presence.register(app, db, me, err, now)
 spiritual.register(app, db, me, err, now)
 init()

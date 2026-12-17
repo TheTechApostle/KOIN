@@ -193,7 +193,8 @@ def register(app, db, me, err, now):
     def thread(uid):
         if not me() or uid in safety.hidden(db(), me(), mutes=False): return jsonify([])
         db().execute("update messages set seen=1 where sender=? and recipient=?", (uid, me())); db().commit()
-        rows = db().execute("select body,created,(sender=?1) mine from messages where (sender=?1 and recipient=?2) or (sender=?2 and recipient=?1) order by id", (me(), uid)).fetchall()
+        after = request.args.get("after", type=int) or 0
+        rows = db().execute("select id,body,created,kind,audio,secs,(sender=?1) mine from messages where id>?3 and ((sender=?1 and recipient=?2) or (sender=?2 and recipient=?1)) order by id", (me(), uid, after)).fetchall()
         return jsonify([dict(r) for r in rows])
 
     @app.post("/api/messages/<int:uid>")
@@ -203,6 +204,19 @@ def register(app, db, me, err, now):
         if safety.too_fast(db(), "messages", "sender", me(), 40, 10): return err("You’re sending messages very fast. Please slow down.", 429)
         b = str(request.get_json(force=True).get("body", "")).strip()[:1000]
         if b: db().execute("insert into messages(sender,recipient,body,created) values(?,?,?,?)", (me(), uid, b, now())); db().commit()
+        return jsonify(ok=True)
+
+    @app.post("/api/messages/<int:uid>/voice")
+    def send_voice(uid):
+        if not me(): return err("Please log in first", 401)
+        if uid in safety.hidden(db(), me(), mutes=False): return err("You can’t message this person")
+        if safety.too_fast(db(), "messages", "sender", me(), 40, 10): return err("You’re sending messages very fast. Please slow down.", 429)
+        f = request.files.get("audio")
+        if not f: return err("No recording received")
+        secs = max(1, min(int(float(request.form.get("secs") or 1)), 180))
+        url, e = media.save(f, "audio", UPLOADS)
+        if e: return err(e)
+        db().execute("insert into messages(sender,recipient,body,created,kind,audio,secs) values(?,?,?,?,'voice',?,?)", (me(), uid, "🎤 Voice note", now(), url, secs)); db().commit()
         return jsonify(ok=True)
 
     @app.get("/api/notifs")

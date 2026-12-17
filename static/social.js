@@ -206,12 +206,7 @@ async function openMsgs(uid) {
   paintPresence();
   if (!uid) return;
   const u = await api("users/" + uid);
-  $("#thread").innerHTML = `<div class="card p-3"><div class="d-flex gap-2 align-items-center mb-2">${avp(u.name, 36, u.photo, u.id)}<div><b>${esc(u.name)}</b><div>${pst(u.id)}</div></div></div><div id="tm"></div><div class="input-group mt-2"><input id="mi" class="form-control rounded-start-pill" placeholder="Write a message…"><button class="btn btn-mcw rounded-end-pill" id="ms"><i class="fa-solid fa-paper-plane"></i></button></div></div>`;
-  paintPresence();
-  const load = async () => { const ms = await api("messages/" + uid), box = $("#tm"); if (!box) return; box.innerHTML = ms.map(m => `<div class="bub ${m.mine ? "me" : ""}">${esc(m.body)}</div>`).join(""); box.scrollTop = box.scrollHeight; };
-  $("#ms").onclick = async () => { const v = $("#mi").value.trim(); if (!v) return; await api("messages/" + uid, "POST", {body: v}); $("#mi").value = ""; load(); };
-  $("#mi").onkeydown = e => { if (e.key === "Enter") $("#ms").click(); };
-  await load(); who(); poll = setInterval(() => { load(); paintPresence(); }, 8000);
+  await chatThread(uid, u);
 }
 
 // ---- notifications
